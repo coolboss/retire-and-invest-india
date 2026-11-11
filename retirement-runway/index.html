@@ -158,6 +158,17 @@ table.av .nm{font-weight:600}
   .dock:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
 }
 #verdict{scroll-margin-top:12px}
+.row .val small{font-weight:500;color:var(--muted);font-size:12px;margin-left:2px}
+.num-in{font:inherit;font-weight:600;text-align:right;width:10.5ch;min-height:30px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--ink)}
+.num-in:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hdr-row{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.ghost{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ghost:hover{border-color:var(--accent)}
+.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.notice{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:16px}
+.notice p{margin:0;max-width:90ch}
+#hit{touch-action:pan-y}
+[hidden]{display:none!important}
 </style>
 
 <div class="wrap">
@@ -165,7 +176,9 @@ table.av .nm{font-weight:600}
     <div class="eyebrow">India · retirement planner</div>
     <h1>Retirement Runway</h1>
     <p>How long will your savings last? Enter your money once, set your monthly spending, choose where you invest, and compare official inflation with the inflation households actually feel.</p>
+    <div class="hdr-row"><span>Rates and tax rules checked 10 Nov 2026</span><button class="ghost" id="reset" type="button" title="Clears your saved numbers on this device">Reset to defaults</button></div>
   </header>
+  <div class="notice" id="notice" hidden><p>This version works out tax on interest from your actual income instead of a fixed slab, and treats the equity and gold returns as long-run compound rates. Your saved numbers are kept; the results will differ from before.</p><button class="ghost" id="noticeX" type="button">Got it</button></div>
 
   <div class="layout">
     <!-- INPUTS -->
@@ -191,7 +204,7 @@ table.av .nm{font-weight:600}
       </section>
 
       <section class="panel" aria-labelledby="h-spend">
-        <div class="head"><h2 id="h-spend">Monthly spending</h2><span class="hint">in today’s ₹</span></div>
+        <div class="head"><h2 id="h-spend">Monthly spending</h2><span class="hint">in today’s ₹ · drag, or type in the box</span></div>
         <div id="groups"></div>
         <div class="total"><span>Total per month</span><b id="spendTotal"></b></div>
         <label class="check"><input type="checkbox" id="flex"><span>After a year when markets fall, cut discretionary and travel by 25% for that year.</span></label>
@@ -217,7 +230,7 @@ table.av .nm{font-weight:600}
         <div class="mixbar" id="mixBar" aria-hidden="true"></div>
         <ul class="mixlist" id="mixList"></ul>
         <div class="mixstats">
-          <div class="stat"><span class="k">Return after tax, typical year</span><span class="v" id="mxRet"></span></div>
+          <div class="stat"><span class="k">Long-run return after tax</span><span class="v" id="mxRet"></span></div>
           <div class="stat"><span class="k">Equity share</span><span class="v" id="mxEq"></span></div>
           <div class="stat"><span class="k">Ups and downs (yearly)</span><span class="v" id="mxSd"></span></div>
           <div class="stat"><span class="k">Annuity pension</span><span class="v" id="mxAnn"></span></div>
@@ -230,28 +243,29 @@ table.av .nm{font-weight:600}
           <p class="hint">A couple gets two SCSS limits, a joint POMIS limit, and two ₹1.25 L capital-gains exemptions.</p>
         </div>
         <div class="field">
-          <label for="slab">Tax slab on interest income</label>
+          <label for="slab">Tax on interest income</label>
           <select id="slab">
+            <option value="auto">Auto · worked out from your interest income</option>
             <option value="0">0% · taxable income under ₹12 L (new regime)</option>
             <option value="15">15% · ₹12–16 L</option>
             <option value="20">20% · ₹16–20 L</option>
             <option value="25">25% · ₹20–24 L</option>
             <option value="30">30% · above ₹24 L</option>
           </select>
-          <p class="hint">Split between spouses, many retired couples stay under ₹12 L each and pay no tax on interest.</p>
+          <p class="hint" id="slabHint"></p>
         </div>
         <details><summary>Market return assumptions</summary>
           <div class="col">
-            <div class="row"><label for="EQ">Indian equity, long-run, before tax</label><span class="val" id="EQV"></span><input type="range" id="EQ" min="8" max="14" step="0.5"></div>
-            <div class="row"><label for="GD">Gold in rupees, long-run</label><span class="val" id="GDV"></span><input type="range" id="GD" min="5" max="12" step="0.5"></div>
-            <p class="hint">Nifty 50 has returned about 11–12% a year over 20 years. Gold in rupees has returned about 9–10%. Fund returns below are built from these, minus fund costs.</p>
+            <div class="row"><label for="EQ">Indian equity, long-run compound return, before tax</label><span class="val" id="EQV"></span><input type="range" id="EQ" min="8" max="14" step="0.5"></div>
+            <div class="row"><label for="GD">Gold in rupees, long-run compound return</label><span class="val" id="GDV"></span><input type="range" id="GD" min="5" max="12" step="0.5"></div>
+            <p class="hint">Nifty 50 has compounded at about 11–12% a year over 20 years. Gold in rupees has compounded at about 9–10% over 40 years or more; the last 20 years were much higher (near 15%) after the 2024–26 surge, which is not a safe figure to plan on. Fund returns are built from these two, minus fund costs.</p>
           </div>
         </details>
       </section>
 
       <section class="panel" aria-labelledby="h-inc">
         <div class="head"><h2 id="h-inc">Other income</h2><span class="hint">optional</span></div>
-        <div class="row"><label for="pension">Pension or rent (₹/month at retirement)</label><span class="val" id="pensionV"></span><input type="range" id="pension" min="0" max="200000" step="1000"></div>
+        <div class="row"><label for="pension">Pension or rent (₹/month at retirement, after tax)</label><span class="val"><input class="num-in" id="pensionV" inputmode="decimal" autocomplete="off" aria-label="Pension or rent per month, type an amount"></span><input type="range" id="pension" min="0" max="200000" step="1000"></div>
         <div class="row"><label for="pensionG">Grows each year by</label><span class="val" id="pensionGV"></span><input type="range" id="pensionG" min="0" max="8" step="0.5"></div>
       </section>
     </div>
@@ -281,19 +295,20 @@ table.av .nm{font-weight:600}
           <svg id="chart" role="img" aria-label="Projected corpus by age"></svg>
           <div class="tip" id="tip" hidden></div>
         </div>
+        <p class="hint" id="viewNote"></p>
         <div class="legend"><span><i style="background:var(--accent)"></i>Typical market (median of 1,000 runs)</span><span><i style="background:var(--band)"></i>Range from bad to good markets (10th–90th percentile)</span></div>
       </section>
 
       <section class="panel">
         <div class="head"><h2>Every investment avenue, compared</h2><span class="hint">If all your money went into one</span></div>
         <div class="scroll"><table class="av" id="avTable"></table></div>
-        <p class="hint">Uses your spending, inflation view, tax slab and household. Each row runs 200 market paths. “Above limit” means the scheme cannot hold your whole corpus; the row shows what would happen if it could.</p>
+        <p class="hint">Uses your spending, inflation view, tax slab and household. Each row runs 400 market paths and works out its own tax. “Above limit” means the scheme cannot hold your whole corpus; the row shows what would happen if it could.</p>
       </section>
 
       <section class="panel">
         <div class="head"><h2>Every scenario</h2><span class="hint">Age when money runs out, with your mix</span></div>
         <div class="scroll"><table class="grid" id="scen"></table></div>
-        <p class="hint">Steady returns every year. Outlined cell is your current setting. Real markets are bumpier, which is why the 1,000-run figures above are lower.</p>
+        <p class="hint">Steady returns every year at the long-run rate. The outlined cell is your current setting and should sit close to the “typical market” result above. The 1,000 runs add good and bad sequences around it, which is where the 1-in-10 figure comes from.</p>
       </section>
 
       <section class="panel">
@@ -311,10 +326,12 @@ table.av .nm{font-weight:600}
 
       <section class="panel notes">
         <h3>Assumptions</h3>
-        <p><b>Official CPI</b> has averaged about 5% over the last decade and printed far lower in 2025. It tracks a national basket heavy in food. A retired urban household spends more on health, help, services and travel, which rise faster. <b>Realistic</b> uses 6.5% for essentials, 11% for health, 7% for discretionary and occasional costs, 8% for travel. <b>Stress</b> adds about 1.5% to each.</p>
-        <p><b>Rates used (Oct–Dec 2026):</b> SCSS 8.2%, Post Office MIS 7.4%, PPF 7.1%, RBI Floating Rate Bonds 8.05%, senior-citizen FDs about 7% at large banks and 8–8.5% at small finance banks. Annuity rates are approximate for age 60 and rise slightly with age; get an insurer’s quote before buying.</p>
-        <p><b>Tax:</b> FD, SCSS, POMIS, RBI bonds and annuities are taxed at your slab every year. Debt funds and funds under 35% equity are taxed at slab, but only when you redeem. Equity funds (65%+ equity) pay 12.5% on long-term gains above ₹1.25 L a year per person. Funds with 35–65% equity, which includes many multi-asset funds, pay 12.5% after two years. Gold ETFs pay 12.5% after one year. The tool turns these into an approximate yearly tax drag.</p>
-        <p><b>Ups and downs:</b> equity swings about 17% a year, gold about 15%, bonds 2–3%, with equity and gold moving independently. That is why a multi-asset fund with some gold has smaller falls than a balanced fund with the same return. The mix is rebalanced once a year.</p>
+        <p><b>Official CPI</b> has averaged about 5% over the last decade and printed far lower in 2025. It tracks a national basket. A retired urban household spends more on health, help, services and travel, which rise faster. <b>Realistic</b> uses 6.5% for essentials, 11% for health, 7% for discretionary and occasional costs, 8% for travel. <b>Stress</b> adds about 1.5% to each.</p>
+        <p><b>Rates used (Oct–Dec 2026 quarter, checked 10 Nov 2026):</b> SCSS 8.2%, Post Office MIS 7.4%, PPF 7.1%, RBI Floating Rate Bonds 8.05%, senior-citizen FDs about 7–7.2% at large banks and 8.25–8.6% at small finance banks. Annuity rates are approximate for age 60 and rise slightly with age; get an insurer’s quote before buying. Fixed rates are held at today’s level for the whole plan. In practice they move with inflation, so the Stress view is harder on FDs than real life would probably be.</p>
+        <p><b>Tax on interest:</b> FD, SCSS, POMIS, RBI bonds and annuities are taxed every year. In Auto, the tool adds up this income with your pension, splits it equally in a couple, and applies the new-regime slabs for FY 2026-27 (nil up to ₹12 L after rebate, with marginal relief just above it, then 5% to 30% by slab, plus surcharge and 4% cess). It uses the resulting average rate, worked out once at retirement. Old-regime deductions and the ₹1 L senior-citizen TDS threshold are not modelled.</p>
+        <p><b>Tax on funds:</b> debt funds and funds under 35% equity are taxed at slab, but only when you redeem. Equity funds (65%+ equity) pay 12.5% on long-term gains above ₹1.25 L a year per person. Funds with 35–65% equity, which includes many multi-asset funds, pay 12.5% after two years. Gold ETFs pay 12.5% after one year. The tool turns these into an approximate yearly tax drag.</p>
+        <p><b>Returns:</b> the equity and gold figures you set are long-run compound returns. Equity swings about 17% a year and gold about 15%, bonds 2–3%, with equity and gold moving independently. About one equity year in 20 is a crash year, so a fall of a third or more turns up roughly once in 40 years, as it did in 2008. The mix is rebalanced once a year, and a mixed portfolio compounds a little faster than the simple average of its parts because it swings less.</p>
+        <p><b>Not modelled:</b> one spouse outliving the other on lower spending, a large one-off medical bill, selling or downsizing the home, and changes in tax law. DICGC cover is taken as ₹5 L per bank; a higher limit has been proposed.</p>
         <p>This is a planning aid, not financial advice. Rates change every quarter. Review it every year with your actual numbers.</p>
       </section>
     </div>
@@ -353,11 +370,12 @@ const HINTS={govt:'What the government reports: one rate, about 5%, for everythi
 
 /* ---- investment avenues ---- */
 const AVG=[{id:'fixed',name:'Fixed income & small savings',c:'var(--c1)'},{id:'debt',name:'Debt & arbitrage funds',c:'var(--c2)'},{id:'hyb',name:'Hybrid funds',c:'var(--c3)'},{id:'growth',name:'Equity, gold, REITs',c:'var(--c4)'},{id:'ann',name:'Annuity (pension for life)',c:'var(--c5)'}];
+/* sr:true = the rate shown is the senior-citizen rate; 0.5% less before age 60 */
 const AV=[
  {id:'liquid',g:'fixed',name:'Liquid fund / sweep FD',fixed:6.0,dv:.005,tax:'slab',note:'Withdraw any working day. Home for bucket 1.'},
- {id:'fd',g:'fixed',name:'Bank FD, senior-citizen rate',fixed:7.0,dv:.006,tax:'slab',note:'About 6.75–7.1% at large banks. DICGC insures ₹5 L per bank.'},
- {id:'sfb',g:'fixed',name:'Small finance bank FD',fixed:8.25,dv:.006,tax:'slab',cap:'sfb',note:'8–8.5%. Keep within ₹5 L per bank for DICGC cover.'},
- {id:'scss',g:'fixed',name:'Senior Citizens Savings Scheme',fixed:8.2,dv:.004,tax:'slab',cap:'scss',note:'8.2%, paid quarterly. ₹30 L limit per person, 5-year term.'},
+ {id:'fd',g:'fixed',name:'Bank FD, senior-citizen rate',fixed:7.0,sr:true,dv:.006,tax:'slab',note:'About 7.05–7.2% at SBI, HDFC and ICICI for their best tenure. DICGC insures ₹5 L per bank.'},
+ {id:'sfb',g:'fixed',name:'Small finance bank FD',fixed:8.25,sr:true,dv:.006,tax:'slab',cap:'sfb',note:'8.25–8.6% for seniors. Keep within ₹5 L per bank for DICGC cover.'},
+ {id:'scss',g:'fixed',name:'Senior Citizens Savings Scheme',fixed:8.2,dv:.004,tax:'slab',cap:'scss',note:'8.2%, paid quarterly. ₹30 L limit per person, 5-year term. Opens at age 60.'},
  {id:'pomis',g:'fixed',name:'Post Office Monthly Income',fixed:7.4,dv:.004,tax:'slab',cap:'pomis',note:'7.4%, paid monthly. Limit ₹9 L single, ₹15 L joint.'},
  {id:'rbi',g:'fixed',name:'RBI Floating Rate Bonds',fixed:8.05,dv:.004,tax:'slab',note:'8.05% now, reset every 6 months. 7-year lock-in, earlier exit for 60+.'},
  {id:'ppf',g:'fixed',name:'PPF (existing account)',fixed:7.1,dv:.003,tax:'free',cap:'ppf',note:'Tax-free. Only ₹1.5 L a year can go in, so mainly an existing balance.'},
@@ -371,7 +389,7 @@ const AV=[
  {id:'multi',g:'hyb',name:'Multi-asset allocation fund',mk:{e:.55,g:.15,dy:7.0,c:.6},dv:.02,tax:'mid',note:'Equity, debt and gold in one fund. Gold cushions equity falls.'},
  {id:'aggr',g:'hyb',name:'Aggressive hybrid (balanced fund)',mk:{e:.75,g:0,dy:7.0,c:.6},dv:.02,tax:'eq',note:'65–80% equity, the rest in debt.'},
  {id:'index',g:'growth',name:'Equity index or flexi-cap fund',mk:{e:1,g:0,dy:0,c:.25},dv:0,tax:'eq',note:'Full equity swings. For money you will not touch for 8+ years.'},
- {id:'gold',g:'growth',name:'Gold ETF or gold fund',mk:{e:0,g:1,dy:0,c:.4},dv:0,tax:'gold',note:'Often rises when equity falls. 12.5% tax after one year.'},
+ {id:'gold',g:'growth',name:'Gold ETF or gold fund',mk:{e:0,g:1,dy:0,c:.4},dv:0,tax:'gold',note:'Often rises when equity falls. 12.5% tax after one year for ETFs, two years for gold funds.'},
  {id:'reit',g:'growth',name:'REITs and InvITs',fixed:8.5,e:.45,dv:.03,tax:'reit',note:'Rent-like payouts, partly taxable. Prices swing with markets.'},
  {id:'annJ',g:'ann',name:'Annuity: joint life, no refund',ann:{base:7.9,step:.1},tax:'slab',note:'Fixed pension while either spouse lives. Never rises with inflation.'},
  {id:'annR',g:'ann',name:'Annuity: return of purchase price',ann:{base:6.4,step:.03},tax:'slab',note:'Lower pension; the capital goes to heirs.'}
@@ -382,50 +400,86 @@ const PLANS=[
  {id:'multi',label:'Multi-asset fund',hint:'Everything in one multi-asset allocation fund (about 55% equity, 15% gold, 30% debt).'},
  {id:'aggr',label:'Balanced fund',hint:'Everything in an aggressive hybrid fund (65–80% equity).'},
  {id:'baf',label:'Balanced advantage',hint:'Everything in a dynamic asset allocation fund.'},
- {id:'safe',label:'Guaranteed only',hint:'SCSS and POMIS up to their limits, then RBI bonds and bank FDs. No market risk, full slab tax.'},
+ {id:'safe',label:'Guaranteed only',hint:'SCSS and POMIS up to their limits, then RBI bonds and bank FDs. No market risk, interest taxed every year.'},
  {id:'fd',label:'Bank FD only',hint:'Everything in senior-citizen bank FDs.'},
  {id:'annuity',label:'Annuity + funds',hint:'30% buys a joint-life pension; the rest goes into a multi-asset fund, SCSS and a liquid fund.'},
  {id:'idx',label:'Index 60 / debt 40',hint:'60% equity index fund, 30% debt fund, 10% liquid fund.'},
  {id:'custom',label:'Custom',hint:'Your own mix, set under “Change the mix”.'}
 ];
 const RETS={poor:{e:-2,g:-1,label:'Weak markets',s:'Equity 2% lower, gold 1% lower'},base:{e:0,g:0,label:'Normal markets',s:'Your return assumptions'},good:{e:2,g:1,label:'Strong markets',s:'Equity 2% higher, gold 1% higher'}};
+const SD_E=.17,SD_G=.15;            /* yearly swings of equity and gold */
+const SLABS=[0,15,20,25,30];
+const N_MAIN=1000,N_AV=400;
 
-const def={todayTxt:'3 Cr',curAge:60,retAge:60,planAge:90,preR:9,retTxt:'',exp:{},inflMode:'real',infl:{...PRESETS.real},plan:'bucket',mix:{},hh:2,slab:15,EQ:11.5,GD:9,pension:0,pensionG:0,flex:false,view:'real'};
-GROUPS.forEach(g=>g.items.forEach(i=>def.exp[i.id]=i.d));
-let S=JSON.parse(JSON.stringify(def));
-try{const sv=JSON.parse(localStorage.getItem('runway-v2')||'null');if(sv){S={...S,...sv,exp:{...S.exp,...(sv.exp||{})},infl:{...S.infl,...(sv.infl||{})},mix:{...(sv.mix||{})}};}}catch(e){}
-const save=()=>{try{localStorage.setItem('runway-v2',JSON.stringify(S))}catch(e){}};
+/* ---------- state: defaults, load, clean ---------- */
+function defaults(){const d={todayTxt:'3 Cr',curAge:60,retAge:60,planAge:90,preR:9,retTxt:'',exp:{},inflMode:'real',infl:{...PRESETS.real},plan:'bucket',mix:{},hh:2,slab:'auto',EQ:11.5,GD:9,pension:0,pensionG:0,flex:false,view:'real'};
+ GROUPS.forEach(g=>g.items.forEach(i=>d.exp[i.id]=i.d));return d;}
+const num=(v,lo,hi,fb)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):fb;};
+function clean(raw){
+ const d=defaults();if(!raw||typeof raw!=='object')return d;
+ const S={...d};
+ S.todayTxt=typeof raw.todayTxt==='string'?raw.todayTxt.slice(0,30):d.todayTxt;
+ S.retTxt=typeof raw.retTxt==='string'?raw.retTxt.slice(0,30):'';
+ S.curAge=Math.round(num(raw.curAge,25,80,d.curAge));S.retAge=Math.round(num(raw.retAge,40,80,d.retAge));S.planAge=Math.round(num(raw.planAge,80,100,d.planAge));
+ if(S.retAge<S.curAge)S.retAge=S.curAge;if(S.planAge<=S.retAge)S.planAge=Math.min(100,S.retAge+1);
+ S.preR=num(raw.preR,4,14,d.preR);S.EQ=num(raw.EQ,8,14,d.EQ);S.GD=num(raw.GD,5,12,d.GD);
+ S.pension=num(raw.pension,0,1e8,0);S.pensionG=num(raw.pensionG,0,8,0);
+ S.exp={...d.exp};if(raw.exp)for(const k in d.exp)S.exp[k]=num(raw.exp[k],0,1e9,d.exp[k]);
+ S.infl={...d.infl};if(raw.infl)GIDS.forEach(g=>S.infl[g]=num(raw.infl[g],0,25,d.infl[g]));
+ S.inflMode=HINTS[raw.inflMode]?raw.inflMode:d.inflMode;
+ S.plan=PLANS.some(p=>p.id===raw.plan)?raw.plan:d.plan;
+ S.mix={};if(raw.mix)for(const k in raw.mix)if(AVID[k])S.mix[k]=num(raw.mix[k],0,100,0);
+ S.hh=+raw.hh===1?1:2;
+ S.slab=raw.slab==='auto'?'auto':SLABS.includes(+raw.slab)?+raw.slab:'auto';
+ S.flex=!!raw.flex;S.view=raw.view==='nom'?'nom':'real';
+ return S;}
+const KEY='runway-v3';
+let S=defaults(),migrated=false;
+try{let sv=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(!sv){sv=JSON.parse(localStorage.getItem('runway-v2')||'null');if(sv){sv.slab='auto';migrated=true;}}
+ if(sv)S=clean(sv);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const $=id=>document.getElementById(id);
 function inr(n){const a=Math.abs(n),s=n<0?'−':'';
- if(a>=1e7)return s+'₹'+(a/1e7).toFixed(a>=1e9?0:2)+' Cr';
+ if(a>=99.995e5)return s+'₹'+(a/1e7).toFixed(a>=1e9?0:2)+' Cr';
  if(a>=1e5)return s+'₹'+(a/1e5).toFixed(1)+' L';
  return s+'₹'+Math.round(a).toLocaleString('en-IN');}
 const inrFull=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const inrAxis=n=>n>=1e7?'₹'+(+(n/1e7).toFixed(2))+' Cr':n>=1e5?'₹'+(+(n/1e5).toFixed(1))+' L':inrFull(n);
-function parseMoney(t){
- if(!t)return null;t=String(t).toLowerCase().replace(/[₹,\s]/g,'');
+function parseMoney(t,allowZero){
+ if(t==null)return null;t=String(t).toLowerCase().replace(/[₹,\s]/g,'').replace(/\/(yr|mo|year|month)$/,'');
  const m=t.match(/^([0-9]*\.?[0-9]+)(cr|crore|crores|c|l|lakh|lakhs|lac|lacs|k)?$/);if(!m)return null;
  let v=parseFloat(m[1]);const u=m[2]||'';
  if(u.startsWith('c'))v*=1e7;else if(u.startsWith('l'))v*=1e5;else if(u==='k')v*=1e3;
- return v>0?v:null;}
+ if(!Number.isFinite(v))return null;
+ return v>0||(allowZero&&v===0)?v:null;}
 
 /* ---------- build controls ---------- */
-[['50 L'],['1 Cr'],['2 Cr'],['3 Cr'],['5 Cr'],['10 Cr']].forEach(([t])=>{
+['50 L','1 Cr','2 Cr','3 Cr','5 Cr','10 Cr'].forEach(t=>{
  const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;
  b.onclick=()=>{$('today').value=t;S.todayTxt=t;update();};$('chips').appendChild(b);});
 
+/* a value box next to a slider: shows the amount, and accepts a typed one (also above the slider's range) */
+function wireNum(inp,get,set){
+ inp.addEventListener('focus',()=>{inp.value=String(Math.round(get()));inp.select();});
+ const commit=()=>{const v=parseMoney(inp.value,true);if(v!==null)set(Math.min(1e9,Math.round(v)));inp.value=inrFull(get());update();};
+ inp.addEventListener('blur',commit);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}else if(e.key==='Escape'){inp.value=String(Math.round(get()));inp.blur();}});
+}
 GROUPS.forEach(g=>{
  const d=document.createElement('div');d.className='group';
  d.innerHTML=`<div class="ghead"><div><h3>${g.name}</h3><div class="sub">${g.sub}</div></div><span class="tot" id="gt-${g.id}"></span></div>`;
  g.items.forEach(i=>{
   const r=document.createElement('div');r.className='row';
-  r.innerHTML=`<label for="e-${i.id}">${i.label}</label><span class="val" id="ev-${i.id}"></span><input type="range" id="e-${i.id}" min="0" max="${i.max}" step="${i.st}">`;
+  r.innerHTML=`<label for="e-${i.id}">${i.label}</label><span class="val"><input class="num-in" id="ev-${i.id}" inputmode="decimal" autocomplete="off" aria-label="${i.label}, type an amount">${i.u==='y'?'<small>/yr</small>':''}</span><input type="range" id="e-${i.id}" min="0" max="${i.max}" step="${i.st}">`;
   d.appendChild(r);
-  r.querySelector('input').addEventListener('input',e=>{S.exp[i.id]=+e.target.value;update();});
+  r.querySelector('input[type=range]').addEventListener('input',e=>{S.exp[i.id]=+e.target.value;update();});
+  wireNum(r.querySelector('.num-in'),()=>S.exp[i.id],v=>S.exp[i.id]=v);
  });
  $('groups').appendChild(d);
 });
+wireNum($('pensionV'),()=>S.pension,v=>S.pension=v);
 GROUPS.forEach(g=>{
  const r=document.createElement('div');r.className='row';
  r.innerHTML=`<label for="i-${g.id}">${g.name}</label><span class="val" id="iv-${g.id}"></span><input type="range" id="i-${g.id}" min="2" max="16" step="0.5">`;
@@ -434,11 +488,11 @@ GROUPS.forEach(g=>{
 });
 document.querySelectorAll('#inflSeg button').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;S.inflMode=m;if(PRESETS[m])S.infl={...PRESETS[m]};update();}));
 document.querySelectorAll('#viewSeg button').forEach(b=>b.addEventListener('click',()=>{S.view=b.dataset.v;update();}));
-document.querySelectorAll('#hhSeg button').forEach(b=>b.addEventListener('click',()=>{S.hh=+b.dataset.h;if(S.plan!=='custom')S.mix=planWeights(S.plan);update();}));
-$('slab').value=S.slab;$('slab').addEventListener('change',e=>{S.slab=+e.target.value;update();});
+document.querySelectorAll('#hhSeg button').forEach(b=>b.addEventListener('click',()=>{S.hh=+b.dataset.h;update();}));
+$('slab').addEventListener('change',e=>{S.slab=e.target.value==='auto'?'auto':+e.target.value;update();});
 
 PLANS.forEach(p=>{const b=document.createElement('button');b.type='button';b.dataset.p=p.id;b.textContent=p.label;
- b.addEventListener('click',()=>{S.plan=p.id;if(p.id!=='custom')S.mix=planWeights(p.id);else $('mixDetails').open=true;update();});$('presetSeg').appendChild(b);});
+ b.addEventListener('click',()=>{S.plan=p.id;if(p.id==='custom')$('mixDetails').open=true;update();});$('presetSeg').appendChild(b);});
 AVG.forEach(gr=>{
  const d=document.createElement('div');d.className='avgroup';
  d.innerHTML=`<h3><i style="background:${gr.c}"></i>${gr.name}</h3>`;
@@ -458,15 +512,24 @@ simple.forEach(k=>{const el=$(k);el.addEventListener('input',()=>{
  if(k==='curAge'&&S.retAge<S.curAge)S.retAge=S.curAge;
  if(k==='retAge'&&S.retAge<S.curAge)S.curAge=S.retAge;
  if(S.planAge<=S.retAge)S.planAge=Math.min(100,S.retAge+1);
- if((k==='curAge'||k==='retAge'||k==='preR')&&S.plan!=='custom')S.mix=planWeights(S.plan);
  update();});});
-$('today').value=S.todayTxt;$('today').addEventListener('input',e=>{S.todayTxt=e.target.value;if(S.plan!=='custom')S.mix=planWeights(S.plan);update();});
-$('retCorpus').value=S.retTxt;$('retCorpus').addEventListener('input',e=>{S.retTxt=e.target.value;if(S.plan!=='custom')S.mix=planWeights(S.plan);update();});
-$('flex').checked=S.flex;$('flex').addEventListener('change',e=>{S.flex=e.target.checked;update();});
+$('today').addEventListener('input',e=>{S.todayTxt=e.target.value;update();});
+$('retCorpus').addEventListener('input',e=>{S.retTxt=e.target.value;update();});
+$('flex').addEventListener('change',e=>{S.flex=e.target.checked;update();});
+function syncInputs(){$('today').value=S.todayTxt;$('retCorpus').value=S.retTxt;$('flex').checked=S.flex;}
+syncInputs();
 
-/* ---------- money & mix model ---------- */
+/* reset: two taps, since confirm() dialogs are not available here */
+let resetArmed=0;
+$('reset').addEventListener('click',()=>{
+ const b=$('reset');
+ if(!resetArmed){b.textContent='Tap again to reset everything';resetArmed=setTimeout(()=>{resetArmed=0;b.textContent='Reset to defaults';},4000);return;}
+ clearTimeout(resetArmed);resetArmed=0;b.textContent='Reset to defaults';
+ S=defaults();syncInputs();$('mixDetails').open=false;$('notice').hidden=true;update();});
+
+/* ---------- money, tax & mix model ---------- */
 function corpusAtRet(){const yrs=Math.max(0,S.retAge-S.curAge);const today=parseMoney(S.todayTxt)||0;const auto=today*Math.pow(1+S.preR/100,yrs);const over=yrs>0?parseMoney(S.retTxt):null;return {yrs,today,auto,C:over||auto};}
-function caps(){return {scss:3e6*S.hh,pomis:S.hh===2?1.5e6:9e5};}
+function caps(){return {scss:S.retAge>=60?3e6*S.hh:0,pomis:S.hh===2?1.5e6:9e5};}
 function planWeights(id){
  const C=corpusAtRet().C||2e7,cp=caps();const pc=v=>Math.min(100,v/C*100);
  switch(id){
@@ -481,36 +544,63 @@ function planWeights(id){
  }
  return {...S.mix};
 }
-if(!Object.keys(S.mix).length)S.mix=planWeights(S.plan);
-function eqTax(){return S.hh===2?.045:.06;}
-function taxFrac(a){const s=S.slab/100;switch(a.tax){case 'slab':return s;case 'debtfund':return s*.85;case 'eq':return eqTax();case 'mid':return eqTax()+.01;case 'gold':return eqTax()+.01;case 'free':return 0;case 'reit':return .5*s+.02;}return 0;}
+/* New-regime income tax for one person, FY 2026-27: slabs, 87A rebate to ₹12 L with marginal relief, surcharge, 4% cess */
+function incomeTax(I){
+ if(I<=12e5)return 0;
+ const B=[[4e5,0],[8e5,.05],[12e5,.10],[16e5,.15],[20e5,.20],[24e5,.25],[Infinity,.30]];
+ let t=0,lo=0;for(const [hi,r] of B){if(I>lo)t+=(Math.min(I,hi)-lo)*r;lo=hi;}
+ t=Math.min(t,I-12e5);
+ t*=I>2e7?1.25:I>1e7?1.15:I>5e6?1.10:1;
+ return t*1.04;}
+const fixedRate=a=>a.fixed-(a.sr&&S.retAge<60?.5:0);
 function annRate(a){return (a.ann.base+a.ann.step*(Math.max(S.retAge,50)-60))/100;}
-function avPre(a,adj){
- if(a.mk)return a.mk.e*(S.EQ+adj.e)+a.mk.g*(S.GD+adj.g)+(1-a.mk.e-a.mk.g)*a.mk.dy-a.mk.c;
- return a.fixed+(a.e||0)*adj.e;}
-function mixStats(w,adj){
- adj=adj||{e:0,g:0};let tot=0;for(const k in w)tot+=Math.max(0,w[k]||0);
- const R={M:0,LE:0,LG:0,LD:0,eq:0,gold:0,annFrac:0,annPer:0,preM:0,sd:0};
- if(!tot)return R;
- let inv=0;
+/* share of interest that goes in tax, and the yearly taxable income per person it is based on */
+function slabInfo(w,tot,C){
+ let inc=0;
  for(const k in w){const a=AVID[k],f=Math.max(0,w[k]||0)/tot;if(!a||!f)continue;
-  const t=taxFrac(a);
+  if(a.ann)inc+=f*C*annRate(a);else if(a.tax==='slab')inc+=f*C*fixedRate(a)/100;else if(a.tax==='reit')inc+=f*C*fixedRate(a)/100*.5;}
+ const per=(inc+S.pension*12)/S.hh;
+ const s=S.slab==='auto'?(per>0?incomeTax(per)/per:0):S.slab/100;
+ return {s,per};}
+function eqTax(){return S.hh===2?.045:.06;}
+function taxFrac(a,s){switch(a.tax){case 'slab':return s;case 'debtfund':return s*.85;case 'eq':return eqTax();case 'mid':return eqTax()+.01;case 'gold':return eqTax()+.01;case 'free':return 0;case 'reit':return .5*s+.02;}return 0;}
+function avParts(a){const e=a.mk?a.mk.e:(a.e||0),g=a.mk?a.mk.g:0,d=a.mk?(1-e-g)*a.dv:a.dv;return {e,g,d,v:Math.pow(e*SD_E,2)+Math.pow(g*SD_G,2)+d*d};}
+/* The return sliders are long-run compound rates. A bumpy asset needs a higher average year to compound at that rate
+   (average = compound + half the variance), so the simulation uses avArith and the tables show avGeo. Both in %. */
+function avArith(a,adj){
+ if(a.mk)return a.mk.e*(S.EQ+adj.e+50*SD_E*SD_E)+a.mk.g*(S.GD+adj.g+50*SD_G*SD_G)+(1-a.mk.e-a.mk.g)*a.mk.dy-a.mk.c;
+ return fixedRate(a)+(a.e||0)*adj.e+50*avParts(a).v;}
+function avGeo(a,adj){return avArith(a,adj)-50*avParts(a).v;}
+function mixStats(w,adj,C){
+ adj=adj||{e:0,g:0};let tot=0;for(const k in w)tot+=Math.max(0,w[k]||0);
+ const R={A:0,M:0,LE:0,LG:0,LD:0,eq:0,gold:0,annFrac:0,annPer:0,preM:0,sd:0,s:0,per:0};
+ if(!tot)return R;
+ const si=slabInfo(w,tot,C||0);R.s=si.s;R.per=si.per;
+ let inv=0,pA=0,pE=0,pG=0,pD=0;
+ for(const k in w){const a=AVID[k],f=Math.max(0,w[k]||0)/tot;if(!a||!f)continue;
+  const t=taxFrac(a,R.s);
   if(a.ann){R.annFrac+=f;R.annPer+=f*annRate(a)*(1-t);continue;}
-  inv+=f;const e=a.mk?a.mk.e:(a.e||0),g=a.mk?a.mk.g:0,d=a.mk?(1-e-g)*a.dv:a.dv;
-  R.M+=f*avPre(a,adj)/100*(1-t);R.preM+=f*avPre(a,adj)/100;R.LE+=f*e*(1-t);R.LG+=f*g*(1-t);R.LD+=f*d*(1-t);R.eq+=f*e;R.gold+=f*g;}
- if(inv>0){['M','LE','LG','LD','preM','eq','gold'].forEach(k=>R[k]/=inv);}
- R.sd=Math.sqrt(Math.pow(R.LE*.17,2)+Math.pow(R.LG*.15,2)+R.LD*R.LD);
+  inv+=f;const p=avParts(a),ar=avArith(a,adj)/100;
+  R.A+=f*ar*(1-t);pA+=f*ar;pE+=f*p.e;pG+=f*p.g;pD+=f*p.d;
+  R.LE+=f*p.e*(1-t);R.LG+=f*p.g*(1-t);R.LD+=f*p.d*(1-t);R.eq+=f*p.e;R.gold+=f*p.g;}
+ if(inv>0){['A','LE','LG','LD','eq','gold'].forEach(k=>R[k]/=inv);pA/=inv;pE/=inv;pG/=inv;pD/=inv;}
+ const v=Math.pow(R.LE*SD_E,2)+Math.pow(R.LG*SD_G,2)+R.LD*R.LD;
+ R.sd=Math.sqrt(v);R.M=R.A-v/2;                                       /* M = long-run compound return after tax */
+ R.preM=pA-(Math.pow(pE*SD_E,2)+Math.pow(pG*SD_G,2)+pD*pD)/2;
  return R;
 }
 function annualToday(gid){let s=0;GROUPS.find(g=>g.id===gid).items.forEach(i=>s+=i.u==='m'?S.exp[i.id]*12:S.exp[i.id]);return s;}
 function params(scale,infl,w,adj){
- infl=infl||S.infl;w=w||S.mix;const c=corpusAtRet();const R=mixStats(w,adj);
+ infl=infl||S.infl;w=w||S.mix;const c=corpusAtRet();const R=mixStats(w,adj,c.C);
  const exp={},inf={};
  GIDS.forEach(g=>{inf[g]=infl[g]/100;exp[g]=annualToday(g)*scale*Math.pow(1+inf[g],c.yrs);});
  return {yrs:c.yrs,today:c.today,auto:c.auto,C:c.C,corpus:c.C*(1-R.annFrac),ann:c.C*R.annPer,R,exp,inf,retAge:S.retAge,income:S.pension*12,incG:S.pensionG/100,flex:S.flex};
 }
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
 function gaussFn(r){let sp=null;return function(){if(sp!==null){const v=sp;sp=null;return v;}let u,v,s;do{u=2*r()-1;v=2*r()-1;s=u*u+v*v;}while(s>=1||s===0);const m=Math.sqrt(-2*Math.log(s)/s);sp=v*m;return u*m;}}
+/* equity shock with a crash regime, mean 0 and variance 1 overall: 1 year in 20 is a crash year centred on a fall of about a third,
+   the other 19 are calmer than a plain bell curve would make them */
+function fatShock(g,u){return u()<.05?-2.8+.7*g():.1474+.77*g();}
 function run(P,gauss,keep){
  const R=P.R;let C=P.corpus,dep=null,prev=.1;const fac={};GIDS.forEach(g=>fac[g]=1);
  const n=100-P.retAge+1,path=keep?new Array(n):null,spend=keep?new Array(n):null;
@@ -519,15 +609,15 @@ function run(P,gauss,keep){
   const shock=gauss?gauss()*.012:0;let ex=0;
   for(const g of GIDS){let e=P.exp[g]*fac[g];if(P.flex&&prev<0&&(g==='disc'||g==='travel'))e*=.75;ex+=e;fac[g]*=1+P.inf[g]+shock;}
   if(keep)spend[y]=ex;
-  const need=Math.max(0,ex-P.income*Math.pow(1+P.incG,y)-P.ann);
-  if(dep===null){if(C<need){dep=age+(need>0?C/need:0);C=0;}else C-=need;}
-  const r=R.M+(gauss?R.LE*.17*gauss()+R.LG*.15*gauss()+R.LD*gauss():0);
+  const net=ex-P.income*Math.pow(1+P.incG,y)-P.ann;   /* negative = income left over, which is saved */
+  if(dep===null){if(net>C){dep=age+C/net;C=0;}else C-=net;}
+  const r=gauss?Math.max(-.6,R.A+R.LE*SD_E*fatShock(gauss,P.u)+R.LG*SD_G*gauss()+R.LD*gauss()):R.M;
   C*=1+r;prev=r;
  }
  return {dep,path,spend};
 }
 function monte(P,N,keep){
- const g=gaussFn(mulberry(20261006));const deps=[],paths=[];
+ const g=gaussFn(mulberry(20261006));P.u=mulberry(7102026);const deps=[],paths=[];
  for(let i=0;i<N;i++){const o=run(P,g,keep);deps.push(o.dep);if(keep)paths.push(o.path);}
  return {ok:deps.filter(d=>d===null||d>=S.planAge+1).length/N,deps,paths};
 }
@@ -535,13 +625,15 @@ function pct(arr,p){const a=[...arr].sort((x,y)=>x-y);const i=(a.length-1)*p,lo=
 const dA=d=>d===null?101:d;
 
 /* ---------- render ---------- */
-let lastMC=null,lastP=null,lastDet=null;
+let lastMC=null,lastP=null,lastDet=null,stage2Tok=0;
 function update(){
+ if(S.plan!=='custom')S.mix=planWeights(S.plan);
  simple.forEach(k=>$(k).value=S[k]);
  $('curAgeV').textContent=S.curAge;$('retAgeV').textContent=S.retAge;$('planAgeV').textContent=S.planAge;
  $('preRV').textContent=S.preR+'%';$('EQV').textContent=S.EQ+'%';$('GDV').textContent=S.GD+'%';
- $('pensionV').textContent=S.pension?inrFull(S.pension):'None';$('pensionGV').textContent=S.pensionG+'%';
- $('slab').value=S.slab;
+ if(document.activeElement!==$('pensionV'))$('pensionV').value=inrFull(S.pension);
+ $('pensionGV').textContent=S.pensionG+'%';
+ $('slab').value=String(S.slab);
  document.querySelectorAll('#inflSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.inflMode));
  document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
  document.querySelectorAll('#hhSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.hh));
@@ -551,7 +643,7 @@ function update(){
  GROUPS.forEach(g=>{$('i-'+g.id).value=S.infl[g.id];$('iv-'+g.id).textContent=S.infl[g.id]+'%';});
  $('inflTable').innerHTML=GROUPS.map(g=>`<tr><td>${g.name}</td><td>${S.infl[g.id]}% a year</td></tr>`).join('');
  let mTot=0;
- GROUPS.forEach(g=>{let t=0;g.items.forEach(i=>{const v=S.exp[i.id];$('e-'+i.id).value=v;$('ev-'+i.id).textContent=inrFull(v)+(i.u==='y'?'/yr':'');t+=i.u==='m'?v:v/12;});$('gt-'+g.id).textContent=inrFull(t)+'/mo';mTot+=t;});
+ GROUPS.forEach(g=>{let t=0;g.items.forEach(i=>{const v=S.exp[i.id];$('e-'+i.id).value=v;const box=$('ev-'+i.id);if(document.activeElement!==box)box.value=inrFull(v);t+=i.u==='m'?v:v/12;});$('gt-'+g.id).textContent=inrFull(t)+'/mo';mTot+=t;});
  $('spendTotal').textContent=inrFull(mTot);
 
  const P=params(1);lastP=P;
@@ -559,13 +651,15 @@ function update(){
  $('todayParsed').textContent=tv?inrFull(tv)+'  ·  '+inr(tv):'Type an amount like 2 Cr, 150 L or 20000000';
  $('preRet').hidden=P.yrs===0;
  $('retCorpus').placeholder='Auto: '+inr(P.auto);
- $('retCorpusHint').textContent=P.yrs>0?`${P.yrs} years away. Leave blank to use ${inr(P.auto)}, your savings grown at ${S.preR}% with no new additions.`:'';
+ const rv=P.yrs>0&&S.retTxt.trim()?parseMoney(S.retTxt):null;
+ $('retCorpusHint').textContent=P.yrs>0?(S.retTxt.trim()&&!rv?`Could not read that amount, so using ${inr(P.auto)}. Type it like 5 Cr or 350 L.`:rv?`Using ${inr(rv)} at retirement, ${P.yrs} years away. Clear the box to use ${inr(P.auto)} instead.`:`${P.yrs} years away. Leave blank to use ${inr(P.auto)}, your savings grown at ${S.preR}% with no new additions.`):'';
  drawMix(P);
 
- if(!P.C){['bigLine','vChance','vBad','vWr','vCorpus','affordText'].forEach(id=>$(id).textContent='—');$('pill').textContent='Enter your savings';$('pill').className='pill warn';
+ if(!P.C){['bigLine','vChance','vBad','vWr','vCorpus'].forEach(id=>$(id).textContent='—');$('pill').textContent='Enter your savings';$('pill').className='pill warn';
+  $('affordText').textContent='Enter your savings above to see what you can afford.';$('applyAfford').hidden=true;
   ['chart','scen','spendTable','buckets','bucketBar','avTable'].forEach(id=>$(id).innerHTML='');$('dockL').textContent='Enter your savings';$('dockR').textContent='';stage2Tok++;save();return;}
 
- const mc=monte(P,1000,true);lastMC=mc;
+ const mc=monte(P,N_MAIN,true);lastMC=mc;
  const medDep=pct(mc.deps.map(dA),.5),badDep=pct(mc.deps.map(dA),.1);
  const det=run(P,null,true);lastDet=det;
  const ok=mc.ok,st=ok>=.85?['good','✓ On track']:ok>=.6?['warn','! Tight']:['bad','✕ At risk'];
@@ -585,19 +679,26 @@ function update(){
  save();
 
  /* stage 2: the slow parts, after the verdict has painted */
- const tok=++stage2Tok;S._scale=null;
+ const tok=++stage2Tok;affordScale=null;
  $('affordText').textContent='Working out what you can afford…';$('applyAfford').hidden=true;
  setTimeout(()=>{if(tok!==stage2Tok)return;
-  let lo=0,hi=3;for(let k=0;k<12;k++){const m=(lo+hi)/2;if(monte(params(m),200,false).ok>=.85)lo=m;else hi=m;}
-  const affordM=mTot*lo;S._scale=lo;const diff=affordM-mTot;
-  $('affordText').innerHTML=`For an 85% chance of lasting to ${S.planAge} with this mix, spend up to <b>${inrFull(Math.floor(affordM/500)*500)}/month</b> in today’s money. ${Math.abs(diff)<1000?'That is about what you plan.':diff>0?`You have room for ${inrFull(Math.floor(diff/500)*500)} more.`:`That is ${inrFull(Math.ceil(-diff/500)*500)} less than you plan.`}`;
-  $('applyAfford').hidden=Math.abs(diff)<1000;
-  drawAvenues(P,mc);save();
+  if(mTot<=0){$('affordText').textContent='Add your monthly spending to see how much this corpus can support.';}
+  else{
+   const good=m=>monte(params(m),N_MAIN,false).ok>=.85;
+   let lo=0,hi=1;while(hi<64&&good(hi)){lo=hi;hi*=2;}
+   if(hi>=64&&lo===32){$('affordText').innerHTML=`Your savings and income cover more than 30 times this spending. Money is not the constraint here.`;}
+   else{
+    for(let k=0;k<12;k++){const m=(lo+hi)/2;if(good(m))lo=m;else hi=m;}
+    const affordM=mTot*lo;affordScale=lo;const diff=affordM-mTot;
+    $('affordText').innerHTML=`For an 85% chance of lasting to ${S.planAge} with this mix, spend up to <b>${inrFull(Math.floor(affordM/500)*500)}/month</b> in today’s money. ${Math.abs(diff)<1000?'That is about what you plan.':diff>0?`You have room for ${inrFull(Math.floor(diff/500)*500)} more.`:`That is ${inrFull(Math.ceil(-diff/500)*500)} less than you plan.`}`;
+    $('applyAfford').hidden=Math.abs(diff)<1000;}
+  }
+  drawAvenues(P,mc);
  },0);
 }
-let stage2Tok=0;
-$('applyAfford').addEventListener('click',()=>{const s=S._scale;if(s==null)return;
- GROUPS.forEach(g=>g.items.forEach(i=>{S.exp[i.id]=Math.max(0,Math.round(S.exp[i.id]*s/i.st)*i.st);}));update();});
+let affordScale=null;
+$('applyAfford').addEventListener('click',()=>{const s=affordScale;if(s==null)return;
+ GROUPS.forEach(g=>g.items.forEach(i=>{const q=i.u==='m'?100:1000;S.exp[i.id]=Math.max(0,Math.floor(S.exp[i.id]*s/q)*q);}));update();});
 
 function drawMix(P){
  const R=P.R;let tot=0;for(const k in S.mix)tot+=Math.max(0,S.mix[k]||0);
@@ -606,21 +707,28 @@ function drawMix(P){
  $('mixBar').innerHTML=items.map(it=>`<span style="flex:${it.f};background:${col(it.a)}" title="${it.a.name}"></span>`).join('');
  $('mixList').innerHTML=items.length?items.map(it=>`<li><i style="background:${col(it.a)}"></i><span>${it.a.name}</span><span class="pc">${Math.round(it.f*100)}%</span><span class="amt">${P.C?inr(it.f*P.C):''}</span></li>`).join(''):'<li><span></span><span>Nothing selected. Pick a plan or move a slider.</span></li>';
  AV.forEach(a=>{$('m-'+a.id).value=Math.round(S.mix[a.id]||0);$('mv-'+a.id).textContent=tot&&S.mix[a.id]?Math.round(S.mix[a.id]/tot*100)+'%':'0%';});
- $('mxRet').textContent=R.annFrac>=1?'—':(R.M*100).toFixed(1)+'%';
+ $('mxRet').textContent=R.annFrac>=1||!tot?'—':(R.M*100).toFixed(1)+'%';
  $('mxEq').textContent=Math.round(R.eq*(1-R.annFrac)*100)+'%'+(R.gold>0?` · gold ${Math.round(R.gold*(1-R.annFrac)*100)}%`:'');
- $('mxSd').textContent=R.annFrac>=1?'None':'±'+(R.sd*100).toFixed(1)+'%';
+ $('mxSd').textContent=R.annFrac>=1||!tot?'None':'±'+(R.sd*100).toFixed(1)+'%';
  $('mxAnn').textContent=P.ann?inrFull(P.ann/12)+'/mo':'None';
+ $('slabHint').textContent=S.slab==='auto'
+  ?(R.per>0?`Auto: about ${inr(R.per)} a year of interest, annuity and pension per person, so ${R.s>0?'about '+(R.s*100).toFixed(1)+'% of it':'none of it'} goes in tax (new regime, FY 2026-27, with cess).`+(S.hh===2?' Assumes the income is split equally between spouses.':''):'Auto: this mix pays no interest that is taxed every year.')
+  :`A fixed ${S.slab}% is taken from all interest. This overstates tax if only part of your income falls in that slab; Auto works out the average for you.`;
  // limits
  const cp=caps(),w=[];
  const amt=id=>tot?(S.mix[id]||0)/tot*P.C:0;
- if(amt('scss')>cp.scss+1)w.push(`SCSS allows ${inr(cp.scss)} for your household; your mix puts ${inr(amt('scss'))} there.`);
+ if(!tot)w.push('No investment is selected, so the money is treated as idle cash earning nothing.');
+ if(amt('scss')>0&&S.retAge<60)w.push('SCSS opens at age 60 (55 after voluntary retirement). You retire earlier, so this money needs another home until then.');
+ else if(amt('scss')>cp.scss+1)w.push(`SCSS allows ${inr(cp.scss)} for your household; your mix puts ${inr(amt('scss'))} there.`);
  if(amt('pomis')>cp.pomis+1)w.push(`Post Office MIS allows ${inr(cp.pomis)}; your mix puts ${inr(amt('pomis'))} there.`);
  if(amt('ppf')>0)w.push(`PPF: only an existing balance works here, since new deposits are capped at ₹1.5 L a year.`);
  if(amt('sfb')>5e5*4){const nb=Math.ceil(amt('sfb')/5e5);w.push(`Small finance bank FDs: ${inr(amt('sfb'))} would need ${nb>10?'more than 10':nb} banks to stay within ₹5 L DICGC cover each${nb>10?', which is not practical':''}.`);}
+ if((amt('fd')>0||amt('sfb')>0)&&S.retAge<60)w.push('Before 60 you get the ordinary FD rate, so the tool uses 0.5% less than the senior-citizen rate.');
  if(R.annFrac>0)w.push(`The annuity pension stays flat at ${inrFull(P.ann/12)}/month for life; inflation erodes it every year.`);
  $('capWarn').hidden=!w.length;$('capWarn').innerHTML=w.map(t=>`<p>${t}</p>`).join('');
 }
 
+let avCache={key:null,html:''};
 function drawAvenues(P,mineMC){
  const swing=sd=>{const p=sd*100;const lab=p<1.5?'Very low':p<5?'Low':p<10?'Medium':p<14?'High':'Very high';return `<span class="swing">${lab} ±${p.toFixed(p<1.5?1:0)}%<b style="width:${Math.max(3,Math.min(48,p*2.6))}px"></b></span>`;};
  const res=(r,ann)=>{const med=pct(r.deps.map(dA),.5),ok=r.ok;const cls=ok>=.85?'good':ok>=.6?'warn':'bad';
@@ -629,35 +737,38 @@ function drawAvenues(P,mineMC){
  const cp=caps();
  const key=JSON.stringify([S.exp,S.infl,S.slab,S.hh,S.curAge,S.retAge,S.planAge,S.preR,S.retTxt,S.todayTxt,S.EQ,S.GD,S.pension,S.pensionG,S.flex]);
  let h=`<thead><tr><th>Avenue</th><th>Return before tax</th><th>After tax</th><th>Ups and downs</th><th>Typical: lasts to</th><th>Chance to ${S.planAge}</th></tr></thead><tbody>`;
- h+=`<tr class="mine"><td>Your current mix<span class="note">${PLANS.find(p=>p.id===S.plan).label}</span></td><td>${P.R.annFrac>=1?'—':(P.R.preM*100).toFixed(1)+'%'}</td><td>${P.R.annFrac>=1?'—':(P.R.M*100).toFixed(1)+'%'}</td><td>${swing(P.R.sd)}</td>${res(mineMC)}</tr>`;
+ const none=P.R.annFrac>=1;
+ h+=`<tr class="mine"><td>Your current mix<span class="note">${PLANS.find(p=>p.id===S.plan).label}</span></td><td>${none?'—':(P.R.preM*100).toFixed(1)+'%'}</td><td>${none?'—':(P.R.M*100).toFixed(1)+'%'}</td><td>${swing(P.R.sd)}</td>${res(mineMC)}</tr>`;
  if(avCache.key!==key){let b='';
  AVG.forEach(gr=>{
   b+=`<tr class="gh"><td colspan="6"><i style="background:${gr.c}"></i>${gr.name}</td></tr>`;
   AV.filter(a=>a.g===gr.id).forEach(a=>{
-   const Pa=params(1,null,{[a.id]:100});const r=monte(Pa,200,false);
+   const Pa=params(1,null,{[a.id]:100});const r=monte(Pa,N_AV,false);
    let pre,post,lim='';
-   if(a.ann){pre=annRate(a)*100;post=pre*(1-taxFrac(a));}else{pre=avPre(a,{e:0,g:0});post=Pa.R.M*100;}
-   if(a.cap==='scss'&&P.C>cp.scss)lim='<span class="tag warn">Above limit</span> ';
+   if(a.ann){pre=annRate(a)*100;post=pre*(1-taxFrac(a,Pa.R.s));}else{pre=avGeo(a,{e:0,g:0});post=Pa.R.M*100;}
+   if(a.cap==='scss')lim=S.retAge<60?'<span class="tag warn">From age 60</span> ':P.C>cp.scss?'<span class="tag warn">Above limit</span> ':'';
    if(a.cap==='pomis'&&P.C>cp.pomis)lim='<span class="tag warn">Above limit</span> ';
    if(a.cap==='ppf')lim='<span class="tag warn">Existing balance only</span> ';
-   const annTxt=a.ann?` Pays ${inrFull(P.C*annRate(a)*(1-taxFrac(a))/12)}/month after tax on your corpus.`:'';
+   if(a.cap==='sfb'&&P.C>5e6)lim='<span class="tag warn">Many banks needed</span> ';
+   const annTxt=a.ann?` Pays ${inrFull(P.C*annRate(a)*(1-taxFrac(a,Pa.R.s))/12)}/month after tax on your corpus.`:'';
    b+=`<tr><td><span class="nm">${a.name}</span><span class="note">${lim}${a.note}${annTxt}</span></td><td>${pre.toFixed(1)}%</td><td>${post.toFixed(1)}%</td><td>${a.ann?'<span class="swing">None, but flat</span>':swing(Pa.R.sd)}</td>${res(r,!!a.ann)}</tr>`;
   });
  });
  avCache={key,html:b};}
  $('avTable').innerHTML=h+avCache.html+'</tbody>';
 }
-let avCache={key:null,html:''};
 
 function drawScen(){
- const modes=[['govt','Official CPI','~5% on everything'],['real','Realistic','Health 11%'],['stress','Stress','Everything +1.5%']];
+ const modes=[['govt','Official CPI','~5% on everything',PRESETS.govt],['real','Realistic','Health 11%',PRESETS.real],['stress','Stress','Everything +1.5%',PRESETS.stress]];
+ if(S.inflMode==='custom')modes.push(['custom','Your rates','Set under Inflation',S.infl]);
  let h='<tr><th></th>'+Object.values(RETS).map(r=>`<th>${r.label}<span class="s">${r.s}</span></th>`).join('')+'</tr>';
- modes.forEach(([m,l,s])=>{
+ modes.forEach(([m,l,s,infl])=>{
   h+=`<tr><th>${l}<span class="s">${s}</span></th>`;
   Object.entries(RETS).forEach(([rk,r])=>{
-   const a=dA(run(params(1,PRESETS[m],S.mix,r),null,false).dep);
+   const a=dA(run(params(1,infl,S.mix,r),null,false).dep);
    const cls=(a>100||a>=S.planAge+5)?'good':a>=S.planAge+1?'warn':'bad';
-   const msg=cls==='good'?'✓ Comfortable':cls==='warn'?'! Just enough':`✕ Short ${Math.max(1,S.planAge-Math.floor(a))} yrs`;
+   const sh=Math.max(1,S.planAge-Math.floor(a));
+   const msg=cls==='good'?'✓ Comfortable':cls==='warn'?'! Just enough':`✕ Short ${sh} yr${sh>1?'s':''}`;
    const mine=S.inflMode===m&&rk==='base';
    h+=`<td class="${cls}${mine?' mine':''}"><b>${a>100?'Past 100':'Age '+Math.floor(a)}</b><small>${msg}</small></td>`;
   });
@@ -667,8 +778,9 @@ function drawScen(){
 }
 
 function drawSpend(P){
- const ages=[S.retAge,75,85].filter((a,i,arr)=>(a>S.retAge||(a===S.retAge&&P.yrs>0))&&a<=100&&arr.indexOf(a)===i);
- if(!ages.length)ages.push(Math.min(100,S.retAge+10));
+ let ages=[75,85,S.planAge].filter(a=>a>S.retAge&&a<=S.planAge);
+ if(P.yrs>0)ages.unshift(S.retAge);
+ ages=[...new Set(ages)].sort((a,b)=>a-b);
  const at=(g,age)=>P.exp[g]*Math.pow(1+P.inf[g],age-S.retAge)/12;
  let h='<tr><th>Category</th><th>Today</th>'+ages.map(a=>`<th>At ${a}</th>`).join('')+'</tr>';
  const tot={today:0};ages.forEach(a=>tot[a]=0);
@@ -677,7 +789,7 @@ function drawSpend(P){
  h+=`<tr class="sum"><td>Total</td><td>${inr(tot.today)}</td>`+ages.map(a=>`<td>${inr(tot[a])}</td>`).join('')+'</tr>';
  $('spendTable').innerHTML=h;
  const last=ages[ages.length-1];
- $('healthNote').textContent=tot.today?`Health is ${(annualToday('health')/12/tot.today*100).toFixed(0)}% of your spending today and becomes ${(at('health',last)/tot[last]*100).toFixed(0)}% by age ${last}.`:'';
+ $('healthNote').textContent=tot.today&&tot[last]?`Health is ${(annualToday('health')/12/tot.today*100).toFixed(0)}% of your spending today and becomes ${(at('health',last)/tot[last]*100).toFixed(0)}% by age ${last}.`:'';
 }
 
 function drawBuckets(P,need1){
@@ -690,7 +802,7 @@ function drawBuckets(P,need1){
  $('bucketBar').innerHTML=items.map(i=>`<span style="flex:${Math.max(i[2],1e-4)};background:${i[4]}"></span>`).join('');
  $('buckets').innerHTML=items.map(i=>`<div class="bucket"><h3>${i[0]} · ${i[1]}</h3><span class="amt">${inr(i[2])}</span><span class="hint">${p(i[2])}% of invested money</span><span class="what">${i[3]}</span></div>`).join('');
  const mine=Math.round((P.R.eq+P.R.gold)*100);
- $('bucketNote').textContent=C<=0?'All your money is in an annuity, so there is nothing to bucket.':b3<=0?'Your invested money covers less than 8 years of withdrawals, so nothing is left for growth. Spend less, retire later, or add income before relying on this plan.':
+ $('bucketNote').textContent=C<=0?'All your money is in an annuity, so there is nothing to bucket.':need1<=0?'Your pension and other income cover your spending in the first year, so the whole corpus can sit in growth assets for now.':b3<=0?'Your invested money covers less than 8 years of withdrawals, so nothing is left for growth. Spend less, retire later, or add income before relying on this plan.':
   `This plan has about ${p(b3)}% in growth assets. Your current mix has ${mine}% in equity and gold${Math.abs(mine-p(b3))>15?', so the two differ a lot; consider the “Three buckets” plan':''}.`;
 }
 
@@ -704,22 +816,26 @@ function drawChart(P,mc,det){
  for(let y=0;y<n;y++){const col=mc.paths.map(p=>p[y]/defl(y));p10.push(pct(col,.1));p50.push(pct(col,.5));p90.push(pct(col,.9));}
  const ymaxRaw=Math.max(...p90.slice(0,Math.min(n,S.planAge-S.retAge+6)),P.corpus/defl(0),1)*1.05;
  const step=niceStep(ymaxRaw/4),ymax=Math.ceil(ymaxRaw/step)*step,x0=S.retAge,x1=100;
- const X=a=>m.l+(a-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-Math.min(v,ymax)/ymax)*(H-m.t-m.b);
- let s='';
+ const X=a=>m.l+(a-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-v/ymax)*(H-m.t-m.b);
+ let s=`<defs><clipPath id="plotClip"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath></defs>`;
  for(let v=0;v<=ymax+1;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v===0?'0':inrAxis(v)}</text>`;
  for(let a=Math.ceil(x0/5)*5;a<=x1;a+=5)s+=`<text x="${X(a)}" y="${H-10}" text-anchor="middle">${a}</text>`;
- s+=`<line x1="${X(S.planAge)}" x2="${X(S.planAge)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${X(S.planAge)+5}" y="${m.t+12}">Plan to ${S.planAge}</text>`;
+ const px=X(S.planAge),right=px>W-m.r-80;
+ s+=`<line x1="${px}" x2="${px}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${right?px-5:px+5}" y="${m.t+12}" text-anchor="${right?'end':'start'}">Plan to ${S.planAge}</text>`;
  let band='M';for(let y=0;y<n;y++)band+=`${X(x0+y)},${Y(p90[y])} L`;for(let y=n-1;y>=0;y--)band+=`${X(x0+y)},${Y(p10[y])}${y?' L':''}`;
- s+=`<path d="${band} Z" fill="var(--band)" stroke="none"/>`;
- s+=`<path d="M${p50.map((v,y)=>`${X(x0+y)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+ s+=`<g clip-path="url(#plotClip)"><path d="${band} Z" fill="var(--band)" stroke="none"/>`;
+ s+=`<path d="M${p50.map((v,y)=>`${X(x0+y)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></g>`;
  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
  s+=`<g id="hover" style="display:none"><line id="hl" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1" opacity=".4"/><circle id="hc" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>`;
  s+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" id="hit"/>`;
  svg.innerHTML=s;
+ const iPlan=Math.min(n-1,S.planAge-S.retAge);
+ svg.setAttribute('aria-label',`Projected corpus from age ${x0} to 100 in ${S.view==='real'?'today’s rupees':'actual rupees'}. Starts at ${inr(P.corpus/defl(0))}. At age ${S.planAge}: typical ${inr(p50[iPlan])}, bad market ${inr(p10[iPlan])}, good market ${inr(p90[iPlan])}.`);
+ $('viewNote').textContent=S.view==='real'?`Today’s ₹ strips out essentials inflation (${(P.inf.ess*100).toFixed(1)}% a year).`:'Actual ₹ shows the rupee figures you would see in your statements that year.';
  const tip=$('tip'),hit=$('hit'),hg=$('hover');
  const move=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;
   const y=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(W-m.l-m.r)*(x1-x0)))),ax=X(x0+y);
-  hg.style.display='';$('hl').setAttribute('x1',ax);$('hl').setAttribute('x2',ax);$('hc').setAttribute('cx',ax);$('hc').setAttribute('cy',Y(p50[y]));
+  hg.style.display='';$('hl').setAttribute('x1',ax);$('hl').setAttribute('x2',ax);$('hc').setAttribute('cx',ax);$('hc').setAttribute('cy',Math.max(m.t,Y(p50[y])));
   tip.hidden=false;tip.innerHTML=`<div class="t">Age ${x0+y}</div><div><span>Typical</span>${inr(p50[y])}</div><div><span>Bad market</span>${inr(p10[y])}</div><div><span>Good market</span>${inr(p90[y])}</div><div><span>Spending/month</span>${inr(det.spend[y]/defl(y)/12)}</div>`;
   const tx=ax*r.width/W;let left=tx+12;if(left+tip.offsetWidth>r.width)left=Math.max(4,tx-tip.offsetWidth-12);tip.style.left=left+'px';tip.style.top='10px';};
  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
@@ -727,7 +843,10 @@ function drawChart(P,mc,det){
 }
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(lastMC&&lastP&&lastP.C)drawChart(lastP,lastMC,lastDet);},120);});
 $('dock').addEventListener('click',()=>$('verdict').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+$('noticeX').addEventListener('click',()=>{$('notice').hidden=true;});
+if(migrated)$('notice').hidden=false;
 let ut;const _u=update;update=function(){clearTimeout(ut);ut=setTimeout(_u,60);};
+if(typeof window.__rrTest==='function')window.__rrTest({incomeTax,mixStats,params,run,monte,pct,avGeo,avArith,AVID,parseMoney,inr,clean,get S(){return S},set S(v){S=v}});
 _u();
 })();
 </script>
