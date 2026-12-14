@@ -1,21 +1,177 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>India money tools</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Retire &amp; Invest · India</title>
+<meta name="description" content="Zero-dependency, offline-first Indian retirement planning tools: corpus runway, Equity Allocation Paradox, rising glidepaths, dynamic guardrails, and 2000–2025 Indian historical bootstrapping.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#eff3f1;--paper:#fff;--ink:#14201c;--muted:#56635e;--line:#d3dcd8;--accent:#0e6a5b;--gold:#b9730a}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1513;--paper:#16201d;--ink:#e5ece9;--muted:#97a6a0;--line:#2a3632;--accent:#55c2a8;--gold:#e5a843}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
-.wrap{max-width:960px;margin:auto;padding:48px 20px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,6vw,56px);line-height:1.05;margin:10px 0 12px}.lead{max-width:62ch;color:var(--muted);font-size:17px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0}@media(max-width:700px){.grid{grid-template-columns:1fr}}
-.card{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;transition:.15s}
-.card:hover{transform:translateY(-2px);border-color:var(--accent)}.tag{display:inline-block;border-radius:999px;border:1px solid var(--line);padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.card h2{font-family:Georgia,serif;font-size:28px;font-weight:400;margin:16px 0 8px}.card p{color:var(--muted);margin:0}.go{margin-top:18px;font-weight:700;color:var(--accent)}
-.note{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px;max-width:72ch}
-</style></head><body><main class="wrap">
-<div class="eyebrow">India · personal finance</div><h1>Two tools for the household balance sheet</h1>
-<p class="lead">Both run entirely in your browser. Nothing is sent anywhere; progress and settings stay on your device.</p>
-<div class="grid">
-<a class="card" href="retirement-runway/"><span class="tag">Calculator</span><h2>Retirement Runway</h2><p>How long will your savings last? Enter your money, set monthly spending, choose where it sits, and compare official inflation with what households actually feel. 1,000 market paths, every investment avenue compared after tax, and a three-bucket plan.</p><div class="go">Open →</div></a>
-<a class="card" href="rupee-for-life/"><span class="tag">Trainer · 22 chapters</span><h2>Rupee for Life</h2><p>Every Indian investment option, how it is taxed under both regimes and every slab, and what it really earns after tax, from a child's first account to the late eighties. With a tax calculator, glossary, quizzes and six family cases.</p><div class="go">Open →</div></a>
+:root{
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EFF3F1; --surface:#FFFFFF; --sunk:#E4EAE7; --ink:#14201C; --muted:#56635E; --line:#D3DCD8;
+  --accent:#0E6A5B; --accent-soft:#D5EBE5;
+  --accent2:#2a78d6; --accent2-soft:#DCEAF9;
+  --good:#1D7444; --good-bg:#DDF0E3;
+  --display:"Young Serif", Georgia, "Times New Roman", serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1513; --surface:#16201D; --sunk:#111A17; --ink:#E5ECE9; --muted:#97A6A0; --line:#2A3632;
+  --accent:#55C2A8; --accent-soft:#173A32;
+  --accent2:#62A3F5; --accent2-soft:#162A44;
+  --good:#6CCB8F; --good-bg:#16301F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1513; --surface:#16201D; --sunk:#111A17; --ink:#E5ECE9; --muted:#97A6A0; --line:#2A3632;
+  --accent:#55C2A8; --accent-soft:#173A32;
+  --accent2:#62A3F5; --accent2-soft:#162A44;
+  --good:#6CCB8F; --good-bg:#16301F; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:18px;padding-block:40px 64px;display:grid;gap:28px}
+header{display:grid;gap:10px;max-width:70ch}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,48px);line-height:1.08;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:16px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+@media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px;width:max-content}
+.card-tag.core{background:var(--accent-soft);color:var(--accent)}
+.card-tag.lab{background:var(--accent2-soft);color:var(--accent2)}
+.card h2{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.15;margin:0}
+.card .lead{margin:0;color:var(--muted)}
+.feat{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;align-content:start}
+.feat li{position:relative;padding-left:24px}
+.feat li::before{content:"✓";position:absolute;left:0;top:0;color:var(--accent);font-weight:700}
+.card.lab .feat li::before{color:var(--accent2)}
+.cta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px;text-decoration:none;background:var(--accent);color:var(--surface)}
+.card.lab .cta{background:var(--accent2)}
+.cta:hover{opacity:.92}
+.cta:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meta{font-size:12px;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:14px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+td b{color:var(--ink)}
+
+.engine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.engine-grid{grid-template-columns:minmax(0,1fr)}}
+.mini{background:var(--sunk);border-radius:8px;padding:14px;display:grid;gap:4px;align-content:start}
+.mini h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.mini p{margin:0;font-size:13px;color:var(--muted)}
+
+footer{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+footer a{color:var(--accent);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">India · Private, Offline-First Retirement Calculators</div>
+    <h1>Retire &amp; Invest · India</h1>
+    <p>Two standalone, browser-only planning tools built for Indian retirees—modelling FY 2026–27 new-regime tax slabs, realistic urban &amp; healthcare inflation, SCSS/POMIS caps, the Equity Allocation Paradox, adaptive glidepaths, and 2000–2025 Indian market history.</p>
+    <div class="pills">
+      <span class="pill">Zero tracking · 100% local in your browser</span>
+      <span class="pill">Works offline as single HTML files</span>
+      <span class="pill">FY 2026–27 Indian tax rules</span>
+    </div>
+  </header>
+
+  <section class="cards" aria-label="Retirement calculators">
+    <article class="card">
+      <span class="card-tag core">Core Planner</span>
+      <div>
+        <h2>Retirement Runway</h2>
+        <p class="lead">Start here. Enter your liquid corpus, household spending, and where the money sits to see how long it lasts.</p>
+      </div>
+      <ul class="feat">
+        <li><b>21 Indian investment avenues</b> compared side-by-side (SCSS, POMIS, RBI Floating Rate Bonds, senior FDs, debt/arbitrage/hybrid/index funds, gold, REITs, annuities).</li>
+        <li><b>Equity Paradox Curve:</b> live 0%–100% equity sweep against Bank FD, RBI Bonds, or Arbitrage to pinpoint where survival odds peak.</li>
+        <li><b>Category inflation:</b> compare official CPI (~5%) against realistic urban household costs (11% medical inflation).</li>
+        <li><b>Automatic tax &amp; caps:</b> FY 2026–27 slabs with Section 87A &amp; surcharge marginal relief, ₹1.25 L equity LTCG exemption scaling, and single/couple limits.</li>
+      </ul>
+      <div class="cta-row">
+        <a class="cta" href="./retirement-runway/">Open Retirement Runway →</a>
+        <span class="meta">Best for corpus sizing &amp; product mix</span>
+      </div>
+    </article>
+
+    <article class="card lab">
+      <span class="card-tag lab">Strategy Lab</span>
+      <div>
+        <h2>Retirement Runway · Adaptive</h2>
+        <p class="lead">Go deeper. Stress-test dynamic spending guardrails, rising equity glidepaths, and 26 years of Indian market history.</p>
+      </div>
+      <ul class="feat">
+        <li><b>4 Equity Glidepaths:</b> Static mix, Rising (Pfau–Kitces 30%→70%), Declining (70%→30%), and an explicit Cash-Buffer Bucket.</li>
+        <li><b>6 Withdrawal Rules:</b> Static, Skip-raise, Guyton–Klinger guardrails, Endowment blend, Bengen Floor/Ceiling, and Core-Protected (Essentials + Health 100%).</li>
+        <li><b>3 Return Engines:</b> Parametric fat-tail crashes, 1-year India Bootstrap, and 3-year India Block Bootstrap (2000–2025 Nifty 50, Gold ₹, Bank FD, India CPI).</li>
+        <li><b>Saraogi’s Modified Failure Rate:</b> flags both corpus depletion and prolonged real spending drops below 67% of planned budget.</li>
+      </ul>
+      <div class="cta-row">
+        <a class="cta" href="./retirement-adaptive/">Open Adaptive Lab →</a>
+        <span class="meta">Best for decumulation &amp; stress testing</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel" aria-labelledby="h-which">
+    <h2 id="h-which">Which calculator should I use?</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Question you are answering</th><th>Retirement Runway</th><th>Adaptive Lab</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>How much monthly spending can my corpus safely support?</b></td><td>Primary verdict + affordability solver</td><td>Affordability solver under any dynamic rule</td></tr>
+          <tr><td><b>Should I put money in SCSS, RBI Bonds, Multi-Asset, or Annuity?</b></td><td>Full 21-avenue comparison + 3-bucket split</td><td>Debt sleeve selector (SCSS+RBI / RBI / FD / Arbitrage)</td></tr>
+          <tr><td><b>How much equity helps before sequence risk hurts?</b></td><td>Live 0%–100% Equity Paradox curve</td><td>Compares Static, Rising, Declining &amp; Bucket paths</td></tr>
+          <tr><td><b>What if I flex discretionary spending during market crashes?</b></td><td>Simple −25% toggle after loss years</td><td>6 full dynamic rules + real monthly spending chart</td></tr>
+          <tr><td><b>How would my plan survive actual 2000–2025 Indian markets?</b></td><td>Parametric fat-tail model (1-in-20 crash)</td><td>Parametric + 1-yr &amp; 3-yr India Historical Bootstrap</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-engine">
+    <h2 id="h-engine">Shared Indian financial engine</h2>
+    <div class="engine-grid">
+      <div class="mini">
+        <h3>FY 2026–27 Taxation</h3>
+        <p>Auto new-regime slabs (nil to ₹12 L with Section 87A &amp; surcharge marginal relief + 4% cess), deflated to today’s ₹ for pre-retirees, corpus-scaled Section 112A equity LTCG drag, and Section 112 gold/35–65% hybrid treatment without the ₹1.25 L exemption.</p>
+      </div>
+      <div class="mini">
+        <h3>Realistic Drawdown Math</h3>
+        <p>Mid-year withdrawal splitting approximates monthly cash flows. Market volatility and crash shocks are applied pre-tax (taxes never cushion unrealised crashes), and both tools store settings independently in your browser.</p>
+      </div>
+      <div class="mini">
+        <h3>Research-Backed</h3>
+        <p>Incorporates insights from Wade Pfau &amp; Michael Kitces (rising equity glidepaths) and Ravi Saraogi’s study of dynamic withdrawals with Indian data (modified failure rate and four-pillar scoring).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Planning aids for educational use, not personalised financial advice. Rates and tax rules checked Dec 2026.</span>
+    <span><a href="./retirement-runway/">Retirement Runway</a> · <a href="./retirement-adaptive/">Adaptive Lab</a></span>
+  </footer>
 </div>
-<p class="note">Rates and rules are as of 1 October–31 December 2026 and change every quarter. For education and planning only; nothing here is investment advice.</p>
-</main></body></html>
+</body>
+</html>

@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Retirement Runway · Adaptive Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Standalone companion app to Retirement Runway: explores Rising/Declining Equity Glidepaths, Dynamic Withdrawal Rules & Historical Indian Bootstrapping */
+:root{
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EFF3F1; --surface:#FFFFFF; --sunk:#E4EAE7; --ink:#14201C; --muted:#56635E; --line:#D3DCD8;
+  --accent:#0E6A5B; --accent-soft:#D5EBE5; --band:rgba(14,106,91,.16);
+  --accent2:#2a78d6; --band2:rgba(42,120,214,.15);
+  --good:#1D7444; --good-bg:#DDF0E3; --warn:#94600E; --warn-bg:#F6EBD3; --bad:#A8271E; --bad-bg:#F7DEDA;
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4;
+  --display:"Young Serif", Georgia, "Times New Roman", serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1513; --surface:#16201D; --sunk:#111A17; --ink:#E5ECE9; --muted:#97A6A0; --line:#2A3632;
+  --accent:#55C2A8; --accent-soft:#173A32; --band:rgba(85,194,168,.18);
+  --accent2:#62A3F5; --band2:rgba(98,163,245,.18);
+  --good:#6CCB8F; --good-bg:#16301F; --warn:#E3B35A; --warn-bg:#352A14; --bad:#F08A80; --bad-bg:#3A1C19;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1513; --surface:#16201D; --sunk:#111A17; --ink:#E5ECE9; --muted:#97A6A0; --line:#2A3632;
+  --accent:#55C2A8; --accent-soft:#173A32; --band:rgba(85,194,168,.18);
+  --accent2:#62A3F5; --band2:rgba(98,163,245,.18);
+  --good:#6CCB8F; --good-bg:#16301F; --warn:#E3B35A; --warn-bg:#352A14; --bad:#F08A80; --bad-bg:#3A1C19;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
+header{display:grid;gap:6px;margin-bottom:22px;max-width:76ch}
+.eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.badge{font-size:11px;letter-spacing:.04em;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,5vw,42px);line-height:1.1;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0;text-wrap:balance}
+h3{font-size:13px;margin:0;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;min-width:0}
+.panel>.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted);margin:0}
+label{font-weight:500}
+.field{display:grid;gap:6px}
+.money-in{font-family:var(--display);font-size:26px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);width:100%}
+.money-in:focus,.small-in:focus,select:focus,.num-in:focus{outline:2px solid var(--accent);outline-offset:1px}
+.small-in,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip,.seg button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip:hover,.seg button:hover{border-color:var(--accent)}
+.chip:focus-visible,.seg button:focus-visible,.btn:focus-visible,.ghost:focus-visible,.nav-link:focus-visible,input[type=range]:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.row .val{font-weight:600;text-align:right;white-space:nowrap}
+.row .val small{font-weight:500;color:var(--muted);font-size:12px;margin-left:2px}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+.parsed{font-size:13px;color:var(--accent);font-weight:600}
+.group{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.group:first-child{border-top:0;padding-top:0}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ghead .sub{font-size:12px;color:var(--muted)}
+.ghead .tot{font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:var(--accent-soft);border-radius:8px;font-weight:600}
+.total b{font-family:var(--display);font-weight:400;font-size:20px}
+.split-note{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:6px 10px;background:var(--sunk);border-radius:8px;flex-wrap:wrap}
+.split-note b{color:var(--ink)}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+details[open] summary{margin-bottom:10px}
+.infl-table{width:100%;border-collapse:collapse;font-size:14px}
+.infl-table td{padding:5px 0;border-bottom:1px solid var(--line)}
+.infl-table td:last-child{text-align:right;font-weight:600}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--ink)}
+.check input{margin-top:3px;accent-color:var(--accent)}
+
+/* engine bar */
+.engine-bar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:grid;gap:10px}
+.engine-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.engine-top h3{color:var(--accent)}
+.engine-meta{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
+
+/* strategy boxes */
+.subcard{background:var(--sunk);border-radius:8px;padding:12px;display:grid;gap:10px}
+.glide-strip{display:grid;gap:4px}
+.glide-svg{display:block;width:100%;height:56px}
+.glide-svg text{fill:var(--muted);font-size:10px;font-family:var(--body)}
+.rule-desc{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
+.rule-desc b{color:var(--ink)}
+
+/* verdict */
+.verdict{display:grid;gap:14px}
+.verdict-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;width:max-content}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.delta-pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--ink)}
+.big{font-family:var(--display);font-size:clamp(22px,3.2vw,30px);line-height:1.22;margin:0;text-wrap:balance}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--sunk);border-radius:8px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-weight:700;font-size:18px}
+.stat .s{font-size:11px;color:var(--muted)}
+.afford{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px dashed var(--accent);border-radius:8px}
+.afford p{margin:0;min-width:0;flex:1 1 260px;font-size:14px}
+.btn{font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:8px;border:0;background:var(--accent);color:var(--surface);cursor:pointer}
+
+/* charts */
+.chart-box{position:relative;min-width:0}
+#corpusChart{display:block;width:100%;height:280px}
+#spendChart{display:block;width:100%;height:240px}
+#corpusChart text,#spendChart text{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.14);min-width:195px;z-index:3}
+.tip .t{font-weight:700;margin-bottom:4px}
+.tip div{display:flex;justify-content:space-between;gap:12px}
+.tip span{color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend i.dash{height:0;border-top:2px dashed var(--ink);vertical-align:middle}
+.legend i.dash-bad{height:0;border-top:2px dashed var(--bad);vertical-align:middle}
+
+/* comparison tables */
+.scroll{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+table.cmp th,table.cmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+table.cmp th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp tbody tr{cursor:pointer;transition:background .12s}
+table.cmp tbody tr:hover{background:var(--sunk)}
+table.cmp tbody tr.active{background:var(--accent-soft)}
+table.cmp .nm{font-weight:600;display:block}
+table.cmp .sub{font-size:12px;color:var(--muted);font-weight:400;display:block}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.tag.good{background:var(--good-bg);color:var(--good)} .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.bad{background:var(--bad-bg);color:var(--bad)}
+.scorebar{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
+.scorebar b{display:inline-block;height:7px;border-radius:4px;background:var(--accent)}
+
+table.hist{border-collapse:collapse;width:100%;min-width:440px;font-size:13px;margin-top:8px}
+table.hist th,table.hist td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.hist th:first-child,table.hist td:first-child{text-align:left;font-weight:600}
+table.hist th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.neg{color:var(--bad);font-weight:600}
+.pos{color:var(--good)}
+
+.notes{font-size:13px;color:var(--muted);display:grid;gap:6px}
+.notes p{margin:0;max-width:82ch}
+
+.hdr-row{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.ghost{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ghost:hover{border-color:var(--accent)}
+.nav-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);text-decoration:none}
+.nav-link:hover{background:var(--accent);color:var(--surface)}
+.num-in{font:inherit;font-weight:600;text-align:right;width:10.5ch;min-height:30px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--ink)}
+
+.dock{display:none}
+@media (max-width:920px){
+  .wrap{padding-bottom:96px}
+  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:0;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+  .dock b{font-weight:700}
+  .dock .go{color:var(--accent);font-weight:600;white-space:nowrap}
+}
+#verdict{scroll-margin-top:12px}
+#cHit,#sHit{touch-action:pan-y}
+[hidden]:not([hidden=until-found i]){display:none!important}
+@media print{
+  body{background:#fff;color:#000}
+  .dock,.ghost,.btn,.chips,.nav-link{display:none!important}
+  .layout{grid-template-columns:1fr}
+  .panel,.engine-bar{break-inside:avoid;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">India · retirement strategy lab <span class="badge">Standalone App</span></div>
+    <h1>Retirement Runway · Adaptive</h1>
+    <p>Test <b>rising &amp; declining equity glidepaths</b>, <b>dynamic withdrawal rules</b> (Guyton–Klinger guardrails, endowment blend, Bengen floor/ceiling, core-protected spending), and <b>2000–2025 Indian historical market bootstrapping</b>.</p>
+    <div class="hdr-row">
+      <a class="ghost" style="text-decoration:none" href="../" title="Back to all calculators">← Home</a>
+      <a class="nav-link" href="../retirement-runway/" title="Return to the core Retirement Runway planner">← Core Retirement Runway</a>
+      <span>Saved independently · FY 2026–27 tax rules</span>
+      <button class="ghost" id="printBtn" type="button">Print / Save PDF</button>
+      <button class="ghost" id="reset" type="button">Reset to defaults</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- INPUTS -->
+    <div class="col">
+      <!-- 1. GLIDEPATH -->
+      <section class="panel" aria-labelledby="h-glide">
+        <div class="head"><h2 id="h-glide">1. Equity glidepath</h2></div>
+        <div class="seg" id="glideSeg" role="group" aria-label="Equity glidepath mode">
+          <button data-g="static">Static mix</button>
+          <button data-g="rising">Rising (Pfau–Kitces)</button>
+          <button data-g="declining">Declining</button>
+          <button data-g="bucket">Cash-buffer bucket</button>
+        </div>
+        <p class="rule-desc" id="glideDesc"></p>
+
+        <div class="subcard">
+          <div id="gStaticWrap">
+            <div class="row"><label for="eqStatic">Target equity share</label><span class="val" id="eqStaticV"></span><input type="range" id="eqStatic" min="0" max="100" step="5"></div>
+          </div>
+          <div id="gRampWrap" hidden>
+            <div class="row"><label for="eqStart">Starting equity at retirement</label><span class="val" id="eqStartV"></span><input type="range" id="eqStart" min="0" max="90" step="5"></div>
+            <div class="row"><label for="eqEnd">Ending equity target</label><span class="val" id="eqEndV"></span><input type="range" id="eqEnd" min="0" max="90" step="5"></div>
+            <div class="row"><label for="glideYrs">Transition over</label><span class="val" id="glideYrsV"></span><input type="range" id="glideYrs" min="5" max="30" step="1"></div>
+          </div>
+          <div id="gBucketWrap" hidden>
+            <div class="row"><label for="bufYrs">Cash buffer (liquid / arbitrage)</label><span class="val" id="bufYrsV"></span><input type="range" id="bufYrs" min="1" max="5" step="1"></div>
+            <div class="row"><label for="bufEq">Equity share inside growth bucket</label><span class="val" id="bufEqV"></span><input type="range" id="bufEq" min="20" max="100" step="5"></div>
+          </div>
+          <div class="row"><label for="goldPct">Gold allocation (within portfolio)</label><span class="val" id="goldPctV"></span><input type="range" id="goldPct" min="0" max="20" step="5"></div>
+          <div class="field">
+            <label for="debtBase">Debt sleeve</label>
+            <select id="debtBase">
+              <option value="scss_rbi">SCSS (up to limit) + RBI Floating Rate Bonds</option>
+              <option value="rbi">RBI Floating Rate Bonds</option>
+              <option value="fd">Senior-citizen Bank FD</option>
+              <option value="arb">Arbitrage Fund (equity taxation)</option>
+            </select>
+          </div>
+          <div class="glide-strip">
+            <svg id="glideMini" class="glide-svg" role="img" aria-label="Equity share by age"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. WITHDRAWAL RULE -->
+      <section class="panel" aria-labelledby="h-rule">
+        <div class="head"><h2 id="h-rule">2. Withdrawal rule</h2></div>
+        <div class="seg" id="ruleSeg" role="group" aria-label="Withdrawal strategy">
+          <button data-r="static">Static</button>
+          <button data-r="skip">Skip raise</button>
+          <button data-r="gk">Guardrails (G–K)</button>
+          <button data-r="endow">Endowment blend</button>
+          <button data-r="bengen">Floor &amp; ceiling</button>
+          <button data-r="core">Core-protected</button>
+        </div>
+        <p class="rule-desc" id="ruleDesc"></p>
+
+        <div class="subcard" id="ruleParams" hidden>
+          <div id="rpGK" hidden>
+            <div class="row"><label for="gkBand">Guardrail band (± from initial WR)</label><span class="val" id="gkBandV"></span><input type="range" id="gkBand" min="10" max="35" step="5"></div>
+            <div class="row"><label for="gkStep">Spending cut / raise when triggered</label><span class="val" id="gkStepV"></span><input type="range" id="gkStep" min="5" max="20" step="1"></div>
+          </div>
+          <div id="rpEndow" hidden>
+            <div class="row"><label for="endowC">Stability weight (c · prior spending vs portfolio)</label><span class="val" id="endowCV"></span><input type="range" id="endowC" min="50" max="90" step="5"></div>
+          </div>
+          <div id="rpBengen" hidden>
+            <div class="row"><label for="benFloor">Max yearly cut (hard floor)</label><span class="val" id="benFloorV"></span><input type="range" id="benFloor" min="5" max="25" step="1"></div>
+            <div class="row"><label for="benCeil">Max yearly raise (hard ceiling)</label><span class="val" id="benCeilV"></span><input type="range" id="benCeil" min="5" max="30" step="1"></div>
+          </div>
+          <div id="rpCore" hidden>
+            <div class="row"><label for="coreBand">Guardrail trigger (± from initial WR)</label><span class="val" id="coreBandV"></span><input type="range" id="coreBand" min="10" max="35" step="5"></div>
+            <div class="row"><label for="coreMin">Minimum discretionary floor (% of planned)</label><span class="val" id="coreMinV"></span><input type="range" id="coreMin" min="20" max="70" step="5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MONEY & HORIZON -->
+      <section class="panel" aria-labelledby="h-money">
+        <div class="head"><h2 id="h-money">3. Your money &amp; horizon</h2></div>
+        <div class="field">
+          <label for="today">Liquid savings today</label>
+          <input id="today" class="money-in" inputmode="decimal" value="3 Cr" autocomplete="off">
+          <div class="parsed" id="todayParsed"></div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="row"><label for="curAge">Your age now</label><span class="val" id="curAgeV"></span><input type="range" id="curAge" min="25" max="80" step="1"></div>
+        <div class="row"><label for="retAge">Retire at</label><span class="val" id="retAgeV"></span><input type="range" id="retAge" min="40" max="80" step="1"></div>
+        <div class="row"><label for="planAge">Plan until age</label><span class="val" id="planAgeV"></span><input type="range" id="planAge" min="80" max="100" step="1"></div>
+        <div id="preRet" class="field" hidden>
+          <div class="row"><label for="preR">Growth until retirement (per year)</label><span class="val" id="preRV"></span><input type="range" id="preR" min="4" max="14" step="0.5"></div>
+          <label for="retCorpus">Expected at retirement</label>
+          <input id="retCorpus" class="small-in" inputmode="decimal" autocomplete="off">
+          <p class="hint" id="retCorpusHint"></p>
+        </div>
+        <details><summary>Household, taxes &amp; parametric assumptions</summary>
+          <div class="col" style="margin-top:8px">
+            <div class="field">
+              <span style="font-weight:500">Household</span>
+              <div class="seg" id="hhSeg" role="group" aria-label="Household"><button data-h="1">Single</button><button data-h="2">Couple</button></div>
+            </div>
+            <div class="field">
+              <label for="slab">Tax on interest income</label>
+              <select id="slab">
+                <option value="auto">Auto · FY 2026–27 new regime</option>
+                <option value="0">0% · under ₹12 L</option>
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+                <option value="25">25%</option>
+                <option value="30">30%</option>
+              </select>
+              <p class="hint" id="slabHint"></p>
+            </div>
+            <div class="row"><label for="EQ">Equity long-run return (Parametric mode)</label><span class="val" id="EQV"></span><input type="range" id="EQ" min="8" max="14" step="0.5"></div>
+            <div class="row"><label for="GD">Gold long-run return (Parametric mode)</label><span class="val" id="GDV"></span><input type="range" id="GD" min="5" max="12" step="0.5"></div>
+            <p class="hint" id="paramSliderNote" hidden>Note: Historical Bootstrap modes use actual 2000–2025 Indian returns instead of the EQ/GD sliders above.</p>
+            <div class="row"><label for="pension">Other income (₹/mo at retirement, after tax)</label><span class="val"><input class="num-in" id="pensionV" inputmode="decimal" autocomplete="off"></span><input type="range" id="pension" min="0" max="200000" step="1000"></div>
+            <div class="row"><label for="pensionG">Other income grows each year by</label><span class="val" id="pensionGV"></span><input type="range" id="pensionG" min="0" max="8" step="0.5"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4. SPENDING & INFLATION -->
+      <section class="panel" aria-labelledby="h-spend">
+        <div class="head"><h2 id="h-spend">4. Monthly spending</h2><span class="hint">in today’s ₹</span></div>
+        <div class="total"><span>Total per month</span><b id="spendTotal"></b></div>
+        <div class="split-note" id="splitNote"></div>
+        <details><summary>Edit line-by-line spending (5 categories)</summary><div id="groups" style="margin-top:8px"></div></details>
+      </section>
+
+      <section class="panel" aria-labelledby="h-infl">
+        <div class="head"><h2 id="h-infl">5. Inflation</h2></div>
+        <div class="seg" id="inflSeg" role="group" aria-label="Inflation view">
+          <button data-m="govt">Official CPI</button>
+          <button data-m="real">Realistic</button>
+          <button data-m="stress">Stress</button>
+          <button data-m="custom">Custom</button>
+        </div>
+        <p class="hint" id="inflHint"></p>
+        <table class="infl-table" id="inflTable"></table>
+        <details><summary>Adjust each rate</summary><div id="inflSliders" class="col"></div></details>
+      </section>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="col">
+      <!-- RETURN ENGINE TOGGLE BAR -->
+      <section class="engine-bar" aria-label="Return simulation engine">
+        <div class="engine-top">
+          <h3>Return engine</h3>
+          <div class="seg" id="engineSeg" role="group" aria-label="Simulation engine">
+            <button data-e="param">Parametric (fat-tail)</button>
+            <button data-e="boot1">India Bootstrap (1-yr)</button>
+            <button data-e="boot3">India Block (3-yr)</button>
+          </div>
+        </div>
+        <div class="engine-meta">
+          <p class="hint" id="engineDesc"></p>
+          <label class="check" id="bootDivWrap" hidden><input type="checkbox" id="bootDiv"><span>Include ~0.85%/yr net Nifty dividends (TRI; uncheck for price-only)</span></label>
+        </div>
+      </section>
+
+      <!-- VERDICT & 4-PILLAR SCORECARD -->
+      <section class="panel verdict" id="verdict" aria-live="polite">
+        <div class="verdict-top">
+          <span class="pill" id="pill"></span>
+          <span class="delta-pill" id="deltaPill"></span>
+        </div>
+        <p class="big" id="bigLine"></p>
+        <div class="stats">
+          <div class="stat">
+            <span class="k" id="kSurv">Portfolio lasts to 90</span>
+            <span class="v" id="vSurv"></span>
+            <span class="s" id="sSurv"></span>
+          </div>
+          <div class="stat">
+            <span class="k">Modified failure (Saraogi)</span>
+            <span class="v" id="vModFail"></span>
+            <span class="s">Depleted or &lt;67% budget &gt;⅓ yrs</span>
+          </div>
+          <div class="stat">
+            <span class="k">Real spending delivered</span>
+            <span class="v" id="vSpend"></span>
+            <span class="s" id="sSpend"></span>
+          </div>
+          <div class="stat">
+            <span class="k" id="kEnd">Median leftover at 90</span>
+            <span class="v" id="vEnd"></span>
+            <span class="s" id="sWr"></span>
+          </div>
+        </div>
+        <div class="afford">
+          <p id="affordText"></p>
+          <button class="btn" id="applyAfford" type="button">Set spending to this</button>
+        </div>
+      </section>
+
+      <!-- CHART 1: CORPUS VS STATIC BASELINE -->
+      <section class="panel">
+        <div class="head">
+          <h2>Corpus trajectory vs. static baseline</h2>
+          <div class="seg" id="viewSeg" role="group" aria-label="Rupee view"><button data-v="real">Today’s ₹</button><button data-v="nom">Actual ₹</button></div>
+        </div>
+        <div class="chart-box" id="corpusBox">
+          <svg id="corpusChart" role="img" aria-label="Projected corpus by age"></svg>
+          <div class="tip" id="cTip" hidden></div>
+        </div>
+        <p class="hint" id="viewNote"></p>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>Active strategy median (1,000 runs)</span>
+          <span><i style="background:var(--band)"></i>10th–90th percentile range</span>
+          <span><i class="dash"></i>Static baseline median (50% static + static withdrawal)</span>
+        </div>
+      </section>
+
+      <!-- CHART 2: REAL MONTHLY SPENDING TRAJECTORY -->
+      <section class="panel">
+        <div class="head">
+          <h2>Monthly spending you actually get</h2>
+          <span class="hint">in today’s purchasing power (100% = planned budget)</span>
+        </div>
+        <div class="chart-box" id="spendBox">
+          <svg id="spendChart" role="img" aria-label="Real monthly spending across retirement"></svg>
+          <div class="tip" id="sTip" hidden></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent2)"></i>Typical real spending (median)</span>
+          <span><i style="background:var(--band2)"></i>Bad-to-good spending range (10th–90th)</span>
+          <span><i class="dash"></i>100% planned budget</span>
+          <span><i class="dash-bad"></i>67% hardship floor (Saraogi threshold)</span>
+        </div>
+        <p class="hint" id="spendInsight"></p>
+      </section>
+
+      <!-- TABLE 1: ALL 6 WITHDRAWAL RULES COMPARED -->
+      <section class="panel">
+        <div class="head">
+          <h2>All 6 withdrawal rules, head-to-head</h2>
+          <span class="hint">With your current glidepath &amp; engine · click any row to select</span>
+        </div>
+        <div class="scroll"><table class="cmp" id="ruleTable"></table></div>
+        <p class="hint">400 paths per rule using identical return sequences. The composite score (0–100) blends Saraogi’s four pillars: 35% modified sustainability, 25% median real spending delivered, 20% downside spending stability (1-in-10 worst year), and 20% legacy corpus.</p>
+      </section>
+
+      <!-- TABLE 2: ALL 4 GLIDEPATHS COMPARED -->
+      <section class="panel">
+        <div class="head">
+          <h2>All 4 glidepaths, head-to-head</h2>
+          <span class="hint">With your current withdrawal rule &amp; engine · click any row to select</span>
+        </div>
+        <div class="scroll"><table class="cmp" id="glideTable"></table></div>
+        <p class="hint">Tests Static (your target equity), Rising (30%→70% or your ramp), Declining (70%→30% or inverted ramp), and Cash-Buffer Bucket over identical market sequences.</p>
+      </section>
+
+      <!-- NOTES & HISTORICAL DATASET INSPECTOR -->
+      <section class="panel notes">
+        <h3>Methodology &amp; Notes</h3>
+        <p><b>Three return engines:</b> <i>Parametric (fat-tail)</i> draws from your EQ/GD sliders with 17%/15% volatility, a 1-in-20 crash regime, and fixed debt yields. <i>India Bootstrap (1-yr)</i> resamples calendar years from 2000–2025 Indian data (Nifty 50, Gold in ₹, 1–3Y Bank FD, India CPI), preserving real historical cross-asset correlations (such as 2008: Nifty −51.8%, Gold +15.7%, FD 8.1%, CPI 8.35%) and real Nifty volatility (~27.2% SD). <i>India Block (3-yr)</i> resamples circular 3-year blocks to preserve multi-year regimes like the 2000–02 slump and 2008–13 high-inflation stretch.</p>
+        <p><b>How Bootstrap handles inflation &amp; debt sleeves:</b> In Official CPI mode, all categories use the sampled historical India CPI (average ~5.95%). In Realistic, Stress, or Custom modes, each category adds its spread over 5% onto the sampled historical CPI (so health stays +6% above headline CPI even when CPI surges or cools). Debt sleeves move dynamically with the sampled year’s FD rate (Bank FD +0.5% senior spread; RBI Bonds +0.75%; SCSS +1.0% up to cap; Arbitrage FD −0.7% with equity tax).</p>
+        <p><b>Saraogi’s Modified Failure Rate:</b> Following Ravi Saraogi’s <i>Boosting Retirement Income through Dynamic Withdrawals</i> (2025), a path counts as a <b>modified failure</b> if the portfolio runs out before <code>planAge</code> <b>or</b> real spending stays below 67% of your planned budget for more than one-third of retirement.</p>
+        <p><b>Dynamic Withdrawal Rules:</b> <i>Skip raise</i> holds nominal spending flat after a loss year. <i>Guyton–Klinger</i> skips raises after loss years when WR exceeds initial WR, cuts at the upper guardrail, and raises below the lower guardrail. <i>Endowment blend</i> computes <i>W</i><sub>t</sub> = <i>c</i> · <i>W</i><sub>t−1</sub>(1 + <i>i</i><sub>t</sub>) + (1 − <i>c</i>)(<i>w</i><sub>0</sub> · <i>C</i><sub>t</sub>). <i>Floor &amp; ceiling</i> bounds <i>w</i><sub>0</sub> · <i>C</i><sub>t</sub> by annual nominal limits. <i>Core-protected</i> holds Essentials + Health at 100% and flexes only Discretionary, Travel, and Occasional costs.</p>
+        <details>
+          <summary>Inspect the 2000–2025 Indian historical dataset (26 calendar years)</summary>
+          <div class="scroll"><table class="hist" id="histTable"></table></div>
+          <p class="hint" style="margin-top:6px">Sources: NSE Nifty 50 year-end closes (price return; TRI option adds +0.85%/yr net of ~0.25% index TER), RBI/BankBazaar Mumbai 24K gold annual ₹ return (0.4% ETF cost deducted in simulation), RBI Handbook / SBI 1–3Y bank FD averages, and World Bank / MOSPI annual India CPI. Past returns do not guarantee future outcomes; gold’s 2000–2025 CAGR (~14.3%) reflects an unusually strong 2020–2025 surge; 2025 gold uses year-end 24K prices (about ₹78,950 → ₹1,37,700 per 10 g, +74%).</p>
+        </details>
+        <p>Planning aid only, not financial advice. Review annually with your actual numbers.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<button class="dock" id="dock" type="button" aria-label="Jump to results"><span id="dockL"></span><b id="dockR"></b><span class="go">Results ↑</span></button>
+
+<script>
+(function(){
+/* Verified 26-year Indian historical calendar-year dataset (2000–2025): [year, Nifty50 price %, Gold INR %, Bank FD 1-3Y %, India CPI %] */
+const HIST_INDIA=[
+ [2000,-14.65,  3.92,9.75, 4.01],
+ [2001,-16.18, -2.27,8.25, 3.78],
+ [2002,  3.25, 16.05,5.90, 4.30],
+ [2003, 71.90, 12.22,5.40, 3.81],
+ [2004, 10.68,  4.46,6.00, 3.77],
+ [2005, 36.34, 19.66,6.60, 4.25],
+ [2006, 39.83, 20.00,8.35, 5.80],
+ [2007, 54.77, 28.57,8.25, 6.37],
+ [2008,-51.79, 15.74,8.10, 8.35],
+ [2009, 75.76, 16.00,7.00,10.88],
+ [2010, 17.95, 27.59,8.50,11.99],
+ [2011,-24.62, 42.70,9.10, 8.91],
+ [2012, 27.70, 17.61,8.90, 9.48],
+ [2013,  6.76, -4.67,8.90,10.02],
+ [2014, 31.39, -5.38,8.60, 6.67],
+ [2015, -4.06, -5.94,7.25, 4.91],
+ [2016,  3.01,  8.65,6.70, 4.95],
+ [2017, 28.65,  3.65,6.50, 3.33],
+ [2018,  3.15,  5.97,6.75, 3.94],
+ [2019, 12.02, 12.03,6.05, 3.73],
+ [2020, 14.90, 38.13,5.30, 6.62],
+ [2021, 24.12,  0.14,5.20, 5.13],
+ [2022,  4.33,  8.11,5.65, 6.70],
+ [2023, 20.03, 24.04,6.85, 5.65],
+ [2024,  8.80, 19.26,7.00, 4.95],
+ [2025, 10.51, 74.40,6.75, 2.40]
+].map(([yr,eq,gd,fd,cpi])=>({yr,eq,gd,fd,cpi}));
+
+const GROUPS=[
+ {id:'ess',core:true,name:'Essentials',sub:'Protected core · must pay every month',items:[
+  {id:'groc',label:'Groceries & household',u:'m',d:15000,max:60000,st:500},
+  {id:'house',label:'Housing: rent, society, property tax',u:'m',d:5000,max:80000,st:500},
+  {id:'util',label:'Electricity, gas, water, phone, internet',u:'m',d:6000,max:25000,st:500},
+  {id:'trans',label:'Transport: fuel, servicing, cabs',u:'m',d:6000,max:30000,st:500},
+  {id:'help',label:'Domestic help & driver',u:'m',d:8000,max:60000,st:500}]},
+ {id:'health',core:true,name:'Health',sub:'Protected core · rises fastest after 60',items:[
+  {id:'ins',label:'Health insurance premium (per year)',u:'y',d:80000,max:500000,st:5000},
+  {id:'med',label:'Medicines, tests, consultations',u:'m',d:4000,max:50000,st:500}]},
+ {id:'disc',core:false,name:'Discretionary',sub:'Flexible spending',items:[
+  {id:'dine',label:'Eating out & entertainment',u:'m',d:5000,max:40000,st:500},
+  {id:'cloth',label:'Clothes & personal care',u:'m',d:3000,max:30000,st:500},
+  {id:'gift',label:'Gifts, festivals, social, donations',u:'m',d:4000,max:50000,st:500},
+  {id:'hobby',label:'Hobbies & subscriptions',u:'m',d:2000,max:20000,st:500}]},
+ {id:'travel',core:false,name:'Travel',sub:'Flexible · outpaces CPI',items:[
+  {id:'trav',label:'Holidays & visiting family (per year)',u:'y',d:150000,max:2000000,st:10000}]},
+ {id:'lumpy',core:false,name:'Occasional big costs',sub:'Flexible · averaged per year',items:[
+  {id:'car',label:'Car replacement, set aside (per year)',u:'y',d:100000,max:600000,st:10000},
+  {id:'repair',label:'Home repairs & appliances (per year)',u:'y',d:50000,max:400000,st:5000},
+  {id:'family',label:'Support to children & grandchildren (per year)',u:'y',d:0,max:2000000,st:10000}]}
+];
+const GIDS=GROUPS.map(g=>g.id);
+const PRESETS={govt:{ess:5,health:5,disc:5,travel:5,lumpy:5},real:{ess:6.5,health:11,disc:7,travel:8,lumpy:7},stress:{ess:8,health:13,disc:8.5,travel:9.5,lumpy:8.5}};
+const HINTS={govt:'Official CPI: ~5% (or exact historical India CPI in Bootstrap mode).',real:'Realistic urban retiree basket: health +6% above CPI, essentials +1.5% above CPI.',stress:'Harsh decade: +1.5% across every category.',custom:'Custom rates / spreads set below.'};
+const SD_E=.17, SD_G=.15, SLABS=[0,15,20,25,30], N_MAIN=1000, N_CMP=400;
+
+const GLIDE_META={
+ static:{label:'Static mix',desc:'<b>Constant allocation:</b> holds your target equity % throughout retirement via annual rebalancing.'},
+ rising:{label:'Rising (Pfau–Kitces)',desc:'<b>Rising equity glidepath:</b> starts conservative to shield early withdrawals from crashes, then gradually raises equity to outrun late-life inflation.'},
+ declining:{label:'Declining glidepath',desc:'<b>Traditional age-based path:</b> starts with higher equity and steps down toward fixed income over time.'},
+ bucket:{label:'Cash-buffer bucket',desc:'<b>Dynamic 2-bucket buffer:</b> holds 1–5 years of spending in liquid/arbitrage cash. Draws from cash during down years and refills from growth only in positive years.'}
+};
+const RULE_META={
+ static:{label:'Static (inflation)',short:'Fixed real budget',desc:'<b>Constant purchasing power:</b> withdraws your full inflation-adjusted spending every year, regardless of market crashes or booms.'},
+ skip:{label:'Skip raise',short:'Hold flat after loss',desc:'<b>Inflation-skip rule:</b> after any year your portfolio loses money, skip that year’s inflation raise on spending. Small belt-tightening, big survival boost.'},
+ gk:{label:'Guardrails (G–K)',short:'±20% WR band, 10% step',desc:'<b>Guyton–Klinger guardrails:</b> cuts spending if your withdrawal rate rises above the upper guardrail, grants a raise below the lower guardrail, and skips raises after loss years when above initial WR.'},
+ endow:{label:'Endowment blend',short:'Hybrid smoothing',desc:'<b>Endowment blend:</b> each year blends <code>c%</code> of last year’s inflation-adjusted spending with <code>(1−c)%</code> of a fixed-percentage withdrawal from current corpus.'},
+ bengen:{label:'Floor & ceiling',short:'Bounded % of corpus',desc:'<b>Bengen hard floor &amp; ceiling:</b> targets your initial withdrawal rate on current corpus, capped so annual nominal spending cannot fall more than the floor or rise more than the ceiling.'},
+ core:{label:'Core-protected',short:'Essentials 100%, flex cut',desc:'<b>India-practical guardrails:</b> keeps <b>Essentials + Health at 100%</b> every year; applies market guardrails solely to Discretionary, Travel, and Occasional spending.'}
+};
+const ENG_META={
+ param:{label:'Parametric',desc:'Uses your EQ/GD sliders with 17%/15% volatility, a 1-in-20 crash regime, and fixed current debt yields.'},
+ boot1:{label:'India Bootstrap (1-yr)',desc:'Resamples random calendar years from 2000–2025 India data (Nifty 50, Gold ₹, 1–3Y FD, CPI; ~27% yearly Nifty swing), preserving true cross-asset correlations.'},
+ boot3:{label:'India Block (3-yr)',desc:'Resamples circular 3-year blocks from 2000–2025 India data—preserving multi-year regimes like 2000–02 dot-com slump and 2008–13 high-inflation cycles.'}
+};
+
+/* ---------- state ---------- */
+function defaults(){
+ const d={
+  todayTxt:'3 Cr', curAge:60, retAge:60, planAge:90, preR:9, retTxt:'',
+  exp:{}, inflMode:'real', infl:{...PRESETS.real},
+  hh:2, slab:'auto', EQ:11.5, GD:9, pension:0, pensionG:0, view:'real',
+  engine:'param', bootDiv:true,
+  glide:'rising', eqStatic:50, eqStart:30, eqEnd:70, glideYrs:15, bufYrs:3, bufEq:60, goldPct:5, debtBase:'scss_rbi',
+  rule:'gk', gkBand:20, gkStep:10, endowC:70, benFloor:15, benCeil:20, coreBand:20, coreMin:35
+ };
+ GROUPS.forEach(g=>g.items.forEach(i=>d.exp[i.id]=i.d));
+ return d;
+}
+const num=(v,lo,hi,fb)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):fb;};
+function clean(raw){
+ const d=defaults(); if(!raw||typeof raw!=='object')return d;
+ const S={...d};
+ S.todayTxt=typeof raw.todayTxt==='string'?raw.todayTxt.slice(0,30):d.todayTxt;
+ S.retTxt=typeof raw.retTxt==='string'?raw.retTxt.slice(0,30):'';
+ S.curAge=Math.round(num(raw.curAge,25,80,d.curAge)); S.retAge=Math.round(num(raw.retAge,40,80,d.retAge)); S.planAge=Math.round(num(raw.planAge,80,100,d.planAge));
+ if(S.retAge<S.curAge)S.retAge=S.curAge; if(S.planAge<=S.retAge)S.planAge=Math.min(100,S.retAge+1);
+ S.preR=num(raw.preR,4,14,d.preR); S.EQ=num(raw.EQ,8,14,d.EQ); S.GD=num(raw.GD,5,12,d.GD);
+ S.pension=num(raw.pension,0,1e8,0); S.pensionG=num(raw.pensionG,0,8,0);
+ S.exp={...d.exp}; if(raw.exp)for(const k in d.exp)S.exp[k]=num(raw.exp[k],0,1e9,d.exp[k]);
+ S.infl={...d.infl}; if(raw.infl)GIDS.forEach(g=>S.infl[g]=num(raw.infl[g],0,25,d.infl[g]));
+ S.inflMode=HINTS[raw.inflMode]?raw.inflMode:d.inflMode;
+ S.hh=+raw.hh===1?1:2; S.slab=raw.slab==='auto'?'auto':SLABS.includes(+raw.slab)?+raw.slab:'auto';
+ S.view=raw.view==='nom'?'nom':'real';
+ S.engine=ENG_META[raw.engine]?raw.engine:d.engine;
+ S.bootDiv=raw.bootDiv===undefined?true:!!raw.bootDiv;
+ S.glide=GLIDE_META[raw.glide]?raw.glide:d.glide;
+ S.eqStatic=num(raw.eqStatic,0,100,d.eqStatic);
+ S.eqStart=num(raw.eqStart,0,90,d.eqStart); S.eqEnd=num(raw.eqEnd,0,90,d.eqEnd);
+ S.glideYrs=Math.round(num(raw.glideYrs,5,30,d.glideYrs));
+ S.bufYrs=Math.round(num(raw.bufYrs,1,5,d.bufYrs)); S.bufEq=num(raw.bufEq,20,100,d.bufEq);
+ S.goldPct=num(raw.goldPct,0,20,d.goldPct);
+ S.debtBase=['scss_rbi','rbi','fd','arb'].includes(raw.debtBase)?raw.debtBase:d.debtBase;
+ S.rule=RULE_META[raw.rule]?raw.rule:d.rule;
+ S.gkBand=num(raw.gkBand,10,35,d.gkBand); S.gkStep=num(raw.gkStep,5,20,d.gkStep);
+ S.endowC=num(raw.endowC,50,90,d.endowC);
+ S.benFloor=num(raw.benFloor,5,25,d.benFloor); S.benCeil=num(raw.benCeil,5,30,d.benCeil);
+ S.coreBand=num(raw.coreBand,10,35,d.coreBand); S.coreMin=num(raw.coreMin,20,70,d.coreMin);
+ return S;
+}
+const KEY='runway-adaptive-v2';
+let S=defaults();
+try{const sv=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('runway-adaptive-v1')||'null');if(sv)S=clean(sv);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+function inr(n){const a=Math.abs(n),s=n<0?'−':'';
+ if(a>=99.995e5)return s+'₹'+(a/1e7).toFixed(a>=1e9?0:2)+' Cr';
+ if(a>=1e5)return s+'₹'+(a/1e5).toFixed(1)+' L';
+ return s+'₹'+Math.round(a).toLocaleString('en-IN');}
+const inrFull=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const inrAxis=n=>n>=1e7?'₹'+(+(n/1e7).toFixed(2))+' Cr':n>=1e5?'₹'+(+(n/1e5).toFixed(1))+' L':inrFull(n);
+function parseMoney(t,allowZero){
+ if(t==null)return null;t=String(t).toLowerCase().replace(/[₹,\s]/g,'').replace(/\/(yr|mo|year|month)$/,'');
+ const m=t.match(/^([0-9]*\.?[0-9]+)(cr|crore|crores|c|l|lakh|lakhs|lac|lacs|k)?$/);if(!m)return null;
+ let v=parseFloat(m[1]);const u=m[2]||'';
+ if(u.startsWith('c'))v*=1e7;else if(u.startsWith('l'))v*=1e5;else if(u==='k')v*=1e3;
+ if(!Number.isFinite(v))return null;
+ return v>0||(allowZero&&v===0)?v:null;}
+
+/* ---------- build controls ---------- */
+['1 Cr','2 Cr','3 Cr','5 Cr','10 Cr'].forEach(t=>{
+ const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;
+ b.onclick=()=>{$('today').value=t;S.todayTxt=t;update();};$('chips').appendChild(b);});
+
+function wireNum(inp,get,set){
+ inp.addEventListener('focus',()=>{inp.value=String(Math.round(get()));inp.select();});
+ const commit=()=>{const v=parseMoney(inp.value,true);if(v!==null)set(Math.min(1e9,Math.round(v)));inp.value=inrFull(get());update();};
+ inp.addEventListener('blur',commit);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}else if(e.key==='Escape'){inp.value=String(Math.round(get()));inp.blur();}});
+}
+GROUPS.forEach(g=>{
+ const d=document.createElement('div');d.className='group';
+ d.innerHTML=`<div class="ghead"><div><h3>${g.name}</h3><div class="sub">${g.sub}</div></div><span class="tot" id="gt-${g.id}"></span></div>`;
+ g.items.forEach(i=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<label for="e-${i.id}">${i.label}</label><span class="val"><input class="num-in" id="ev-${i.id}" inputmode="decimal" autocomplete="off" aria-label="${i.label}">${i.u==='y'?'<small>/yr</small>':''}</span><input type="range" id="e-${i.id}" min="0" max="${i.max}" step="${i.st}">`;
+  d.appendChild(r);
+  r.querySelector('input[type=range]').addEventListener('input',e=>{S.exp[i.id]=+e.target.value;update();});
+  wireNum(r.querySelector('.num-in'),()=>S.exp[i.id],v=>S.exp[i.id]=v);
+ });
+ $('groups').appendChild(d);
+});
+wireNum($('pensionV'),()=>S.pension,v=>S.pension=v);
+GROUPS.forEach(g=>{
+ const r=document.createElement('div');r.className='row';
+ r.innerHTML=`<label for="i-${g.id}">${g.name}</label><span class="val" id="iv-${g.id}"></span><input type="range" id="i-${g.id}" min="2" max="16" step="0.5">`;
+ $('inflSliders').appendChild(r);
+ r.querySelector('input').addEventListener('input',e=>{S.infl[g.id]=+e.target.value;S.inflMode='custom';update();});
+});
+
+/* Build static historical dataset table once */
+(function buildHistTable(){
+ const fmt=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+ const cls=v=>v<0?'neg':'pos';
+ let h='<thead><tr><th>Year</th><th>Nifty 50 (Price)</th><th>Gold (₹)</th><th>Bank FD (1–3Y)</th><th>India CPI</th></tr></thead><tbody>';
+ HIST_INDIA.forEach(r=>{
+  h+=`<tr><td>${r.yr}</td><td class="${cls(r.eq)}">${fmt(r.eq)}</td><td class="${cls(r.gd)}">${fmt(r.gd)}</td><td>${r.fd.toFixed(2)}%</td><td>${r.cpi.toFixed(2)}%</td></tr>`;
+ });
+ h+='</tbody>';
+ $('histTable').innerHTML=h;
+})();
+
+document.querySelectorAll('#engineSeg button').forEach(b=>b.addEventListener('click',()=>{S.engine=b.dataset.e;update();}));
+$('bootDiv').addEventListener('change',e=>{S.bootDiv=e.target.checked;update();});
+document.querySelectorAll('#glideSeg button').forEach(b=>b.addEventListener('click',()=>{
+ const g=b.dataset.g;
+ if(g==='rising'&&S.eqStart>=S.eqEnd){S.eqStart=30;S.eqEnd=70;}
+ if(g==='declining'&&S.eqStart<=S.eqEnd){S.eqStart=70;S.eqEnd=30;}
+ S.glide=g; update();
+}));
+document.querySelectorAll('#ruleSeg button').forEach(b=>b.addEventListener('click',()=>{S.rule=b.dataset.r;update();}));
+document.querySelectorAll('#inflSeg button').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;S.inflMode=m;if(PRESETS[m])S.infl={...PRESETS[m]};update();}));
+document.querySelectorAll('#viewSeg button').forEach(b=>b.addEventListener('click',()=>{S.view=b.dataset.v;update();}));
+document.querySelectorAll('#hhSeg button').forEach(b=>b.addEventListener('click',()=>{S.hh=+b.dataset.h;update();}));
+$('slab').addEventListener('change',e=>{S.slab=e.target.value==='auto'?'auto':+e.target.value;update();});
+$('debtBase').addEventListener('change',e=>{S.debtBase=e.target.value;update();});
+$('printBtn').addEventListener('click',()=>window.print());
+
+const sliders=['curAge','retAge','planAge','preR','EQ','GD','pension','pensionG','eqStatic','eqStart','eqEnd','glideYrs','bufYrs','bufEq','goldPct','gkBand','gkStep','endowC','benFloor','benCeil','coreBand','coreMin'];
+sliders.forEach(k=>{$(k).addEventListener('input',e=>{
+ S[k]=+e.target.value;
+ if(k==='curAge'&&S.retAge<S.curAge)S.retAge=S.curAge;
+ if(k==='retAge'&&S.retAge<S.curAge)S.curAge=S.retAge;
+ if(S.planAge<=S.retAge)S.planAge=Math.min(100,S.retAge+1);
+ update();
+});});
+$('today').addEventListener('input',e=>{S.todayTxt=e.target.value;update();});
+$('retCorpus').addEventListener('input',e=>{S.retTxt=e.target.value;update();});
+
+let resetArmed=0;
+$('reset').addEventListener('click',()=>{
+ const b=$('reset');
+ if(!resetArmed){b.textContent='Tap again to reset';resetArmed=setTimeout(()=>{resetArmed=0;b.textContent='Reset to defaults';},4000);return;}
+ clearTimeout(resetArmed);resetArmed=0;b.textContent='Reset to defaults';
+ S=defaults();$('today').value=S.todayTxt;$('retCorpus').value=S.retTxt;$('bootDiv').checked=S.bootDiv;update();
+});
+
+/* ---------- Indian tax & return engine ---------- */
+function baseTax(I){
+ if(I<=12e5)return 0;
+ const B=[[4e5,0],[8e5,.05],[12e5,.10],[16e5,.15],[20e5,.20],[24e5,.25],[Infinity,.30]];
+ let t=0,lo=0;for(const [hi,r] of B){if(I>lo)t+=(Math.min(I,hi)-lo)*r;lo=hi;}
+ return Math.min(t,I-12e5);
+}
+function incomeTax(I){
+ if(I<=12e5)return 0;
+ let t=baseTax(I);
+ const thr=[[2e7,.25,1.15],[1e7,.15,1.10],[5e6,.10,1]];
+ for(const [lim,rate,prevMult] of thr){
+  if(I>lim){t=Math.min(t*(1+rate),baseTax(lim)*prevMult+(I-lim));break;}
+ }
+ return t*1.04;
+}
+function eqTaxDrag(eqCorpusReal){
+ const baseDrag=0.09, estGain=Math.max(0,eqCorpusReal*0.045);
+ if(estGain<=0)return 0.015;
+ const exShare=Math.min(1,(1.25e5*S.hh)/estGain);
+ return Math.max(0.015,baseDrag*(1-0.85*exShare));
+}
+function corpusAtRet(){
+ const yrs=Math.max(0,S.retAge-S.curAge), today=parseMoney(S.todayTxt)||0;
+ const auto=today*Math.pow(1+S.preR/100,yrs), over=yrs>0?parseMoney(S.retTxt):null;
+ return {yrs,today,auto,C:over||auto};
+}
+function annualToday(gid){let s=0;GROUPS.find(g=>g.id===gid).items.forEach(i=>s+=i.u==='m'?S.exp[i.id]*12:S.exp[i.id]);return s;}
+
+function sliceStats(eqP, gdP, age, C_real, debtBase){
+ const g=Math.max(0,Math.min(20,gdP))/100;
+ const e=Math.max(0,Math.min(1-g,eqP/100));
+ const d=Math.max(0,1-e-g);
+ let dGeo=0.0805, dSd=0.004, dTaxType='slab', scShare=0;
+ if(debtBase==='fd'){dGeo=(age>=60?7.0:6.5)/100; dSd=0.006;}
+ else if(debtBase==='rbi'){dGeo=0.0805; dSd=0.004;}
+ else if(debtBase==='arb'){dGeo=0.063; dSd=0.008; dTaxType='eq';}
+ else if(debtBase==='scss_rbi'){
+  const scssCap=age>=60?3e6*S.hh:0;
+  const dAmt=d*C_real;
+  scShare=dAmt>0?Math.min(1,scssCap/dAmt):0;
+  dGeo=scShare*0.082+(1-scShare)*0.0805;
+  dSd=0.004;
+ }
+ const slabInc=(dTaxType==='slab'?d*C_real*dGeo:0)+S.pension*12;
+ const per=slabInc/S.hh;
+ const s=S.slab==='auto'?(per>0?incomeTax(per)/per:0):S.slab/100;
+ const eqBaseReal=(e+(dTaxType==='eq'?d:0))*C_real;
+ const eqDrag=eqTaxDrag(eqBaseReal);
+ const tEq=eqDrag, tGd=0.09, tD=dTaxType==='eq'?eqDrag:s;
+
+ const eqGeo=(S.EQ-0.25)/100, eqAr=eqGeo+0.5*SD_E*SD_E;
+ const gdGeo=(S.GD-0.40)/100, gdAr=gdGeo+0.5*SD_G*SD_G;
+ const dAr=dGeo+0.5*dSd*dSd;
+
+ const A=e*(eqAr-tEq*eqGeo)+g*(gdAr-tGd*gdGeo)+d*(dAr-tD*dGeo);
+ const LE=e, LG=g, LD=d*dSd;
+ const v=Math.pow(LE*SD_E,2)+Math.pow(LG*SD_G,2)+LD*LD;
+ return {A, M:A-v/2, LE, LG, LD, sd:Math.sqrt(v), eq:e, gold:g, debt:d, s, per, tD, eqDrag, dTaxType, scShare};
+}
+
+function equityAtYear(y, cfg){
+ if(cfg.glide==='static')return cfg.eqStatic;
+ if(cfg.glide==='bucket')return cfg.bufEq;
+ const t=Math.min(1,y/Math.max(1,cfg.glideYrs));
+ return cfg.eqStart+(cfg.eqEnd-cfg.eqStart)*t;
+}
+
+function buildConfig(overrides){
+ return {
+  engine:S.engine, bootDiv:S.bootDiv,
+  glide:S.glide, eqStatic:S.eqStatic, eqStart:S.eqStart, eqEnd:S.eqEnd,
+  glideYrs:S.glideYrs, bufYrs:S.bufYrs, bufEq:S.bufEq, goldPct:S.goldPct, debtBase:S.debtBase,
+  rule:S.rule, gkBand:S.gkBand, gkStep:S.gkStep, endowC:S.endowC,
+  benFloor:S.benFloor, benCeil:S.benCeil, coreBand:S.coreBand, coreMin:S.coreMin,
+  ...(overrides||{})
+ };
+}
+
+function params(scale, cfgOverrides){
+ const cfg=buildConfig(cfgOverrides);
+ const c=corpusAtRet();
+ const defl0=Math.pow(1+S.infl.ess/100,c.yrs);
+ const C_real0=c.C/defl0;
+ const n=100-S.retAge+1;
+ const yrStats=new Array(n);
+ for(let y=0;y<n;y++){
+  const eqY=equityAtYear(y,cfg);
+  yrStats[y]=sliceStats(eqY,cfg.goldPct,S.retAge+y,C_real0,cfg.debtBase);
+ }
+ const cashSlab=S.slab==='auto'?yrStats[0].s:S.slab/100;
+ const cashRet=(cfg.debtBase==='arb')?(0.063*(1-eqTaxDrag(C_real0*0.15))):(0.060*(1-cashSlab));
+ const exp={}, inf={}, spread={};
+ GIDS.forEach(g=>{
+  inf[g]=S.infl[g]/100;
+  spread[g]=(S.infl[g]-5)/100; /* spread over 5% official CPI for bootstrap modes */
+  exp[g]=annualToday(g)*scale*Math.pow(1+inf[g],c.yrs);
+ });
+ return {
+  yrs:c.yrs, today:c.today, auto:c.auto, C:c.C, C_real0, defl0,
+  retAge:S.retAge, planAge:S.planAge, income:S.pension*12, incG:S.pensionG/100,
+  exp, inf, spread, cfg, yrStats, cashRet
+ };
+}
+
+/* ---------- simulation engine (Parametric + 1-yr India Bootstrap + 3-yr India Block Bootstrap) ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function gaussFn(r){let sp=null;return function(){if(sp!==null){const v=sp;sp=null;return v;}let u,v,s;do{u=2*r()-1;v=2*r()-1;s=u*u+v*v;}while(s>=1||s===0);const m=Math.sqrt(-2*Math.log(s)/s);sp=v*m;return u*m;}}
+function fatShock(g,u){return u()<.05?-2.8+.7*g():.1474+.77*g();}
+
+function runPath(P, gauss, u, uBoot, keep){
+ const cfg=P.cfg, n=100-P.retAge+1, planIdx=Math.min(n-1,P.planAge-P.retAge), H=planIdx+1;
+ const pathNom=keep?new Array(n):null;
+ const pathReal=keep?new Array(n):null;
+ const spendRatio=keep?new Array(n):null;
+ const fac={}; GIDS.forEach(g=>fac[g]=1);
+
+ const isBucket=cfg.glide==='bucket', isBoot=(cfg.engine==='boot1'||cfg.engine==='boot3');
+ const plan0=GIDS.reduce((s,g)=>s+P.exp[g],0);
+ const net0=Math.max(0,plan0-P.income);
+ const w0=P.C>0?net0/P.C:0;
+
+ let C=P.C, cash=0, growth=P.C;
+ if(isBucket){cash=Math.min(P.C,cfg.bufYrs*net0); growth=P.C-cash;}
+
+ let dep=null, prevR=0.08, prevW=plan0, prevNet=net0, prevPlan=plan0, prevC=P.C;
+ let flexMult=1.0, hardshipYrs=0, ratioSum=0, minRatio=10;
+ let blockStart=0, endPlanNom=0, endPlanReal=0;
+
+ for(let y=0;y<n;y++){
+  const age=P.retAge+y;
+  const totalC=isBucket?(cash+growth):C;
+  const deflY=P.defl0*fac.ess;
+  if(keep){pathNom[y]=totalC; pathReal[y]=totalC/deflY;}
+  if(y===planIdx){endPlanNom=totalC; endPlanReal=totalC/deflY;}
+
+  // Pick historical year index if bootstrapping
+  let histRow=null;
+  if(isBoot){
+   const L=HIST_INDIA.length;
+   if(cfg.engine==='boot1'){
+    histRow=HIST_INDIA[Math.floor(uBoot()*L)];
+   }else{
+    if(y%3===0)blockStart=Math.floor(uBoot()*L);
+    histRow=HIST_INDIA[(blockStart+(y%3))%L];
+   }
+  }
+
+  // Compute current year spending & advance category inflation factors
+  const shock=(!isBoot&&gauss)?gauss()*0.012:0;
+  let coreNom=0, flexNom=0;
+  for(const g of GIDS){
+   const e=P.exp[g]*fac[g];
+   if(g==='ess'||g==='health')coreNom+=e; else flexNom+=e;
+   const yrInf=isBoot?Math.max(0,histRow.cpi/100+P.spread[g]):(P.inf[g]+shock);
+   fac[g]*=1+yrInf;
+  }
+  const planNom=coreNom+flexNom;
+  const infYr=y===0?1:(prevPlan>0?planNom/prevPlan:1);
+  const incY=P.income*Math.pow(1+P.incG,y);
+
+  // Target gross spending W according to active withdrawal rule
+  let W=planNom;
+  if(y>0){
+   if(cfg.rule==='static'){
+    W=planNom;
+   }else if(cfg.rule==='skip'){
+    W=prevR<0?prevW:(prevW*infYr);
+   }else if(cfg.rule==='gk'){
+    const prevWr=prevC>0?Math.max(0,prevNet)/prevC:9;
+    W=(prevR<0&&prevWr>w0)?prevW:(prevW*infYr);
+    if(w0>0&&totalC>0&&age<=P.planAge-5){
+     const curWr=Math.max(0,W-incY)/totalC;
+     const band=cfg.gkBand/100, step=cfg.gkStep/100;
+     if(curWr>w0*(1+band))W*=(1-step);
+     else if(curWr<w0*(1-band))W*=(1+step);
+    }
+   }else if(cfg.rule==='endow'){
+    const cW=cfg.endowC/100;
+    const targetNet=cW*(prevNet*infYr)+(1-cW)*(w0*totalC);
+    W=Math.max(0,targetNet)+incY;
+   }else if(cfg.rule==='bengen'){
+    const rawNet=w0*totalC;
+    const lo=prevNet*(1-cfg.benFloor/100), hi=prevNet*(1+cfg.benCeil/100);
+    const boundedNet=Math.max(lo,Math.min(hi,rawNet));
+    W=Math.max(0,boundedNet)+incY;
+   }else if(cfg.rule==='core'){
+    const baseW=coreNom+flexNom*flexMult;
+    if(w0>0&&totalC>0&&age<=P.planAge-5){
+     const curWr=Math.max(0,baseW-incY)/totalC;
+     const band=cfg.coreBand/100, minF=cfg.coreMin/100;
+     if(curWr>w0*(1+band))flexMult=Math.max(minF,flexMult*0.78);
+     else if(curWr<w0*(1-band))flexMult=Math.min(1.40,flexMult*1.18);
+    }
+    W=coreNom+flexNom*flexMult;
+   }
+  }
+
+  // Generate this year's portfolio return r & cash-buffer return cashRetY
+  const R=P.yrStats[y];
+  let r=0, cashRetY=P.cashRet;
+  if(!isBoot){
+   const gE=gauss?fatShock(gauss,u):0;
+   const gG=gauss?gauss():0;
+   const gD=gauss?gauss():0;
+   r=gauss?Math.max(-.6,R.A+R.LE*SD_E*gE+R.LG*SD_G*gG+R.LD*gD):R.M;
+  }else{
+   const eqPre=(histRow.eq+(cfg.bootDiv?0.85:0))/100;
+   const gdPre=(histRow.gd-0.40)/100;
+   const fdBase=histRow.fd/100;
+   let dPre=fdBase;
+   if(cfg.debtBase==='fd')dPre=fdBase+(age>=60?0.005:0);
+   else if(cfg.debtBase==='rbi')dPre=fdBase+0.0075;
+   else if(cfg.debtBase==='scss_rbi')dPre=R.scShare*(fdBase+0.010)+(1-R.scShare)*(fdBase+0.0075);
+   else if(cfg.debtBase==='arb')dPre=Math.max(0.035,fdBase-0.007);
+
+   // Dynamic slab rate for this historical year's interest (in today's ₹)
+   let sY=R.s;
+   if(S.slab==='auto'&&R.dTaxType==='slab'){
+    const realBase=Math.max(0,(isBucket?growth:totalC)/deflY);
+    const perY=(R.debt*realBase*dPre+incY/deflY)/S.hh;
+    sY=perY>0?incomeTax(perY)/perY:0;
+   }
+   // Apply calibrated capital-gains / slab tax drag (no refund on market crashes)
+   const eqNet=eqPre-(eqPre>0?R.eqDrag*0.65*eqPre:0);
+   const gdNet=gdPre-(gdPre>0?0.09*0.85*gdPre:0);
+   const dNet=R.dTaxType==='eq'?(dPre*(1-R.eqDrag)):(dPre*(1-sY));
+   r=Math.max(-.65,R.eq*eqNet+R.gold*gdNet+R.debt*dNet);
+   cashRetY=cfg.debtBase==='arb'?(Math.max(0.035,fdBase-0.007)*(1-R.eqDrag)):(Math.max(0.035,fdBase-0.010)*(1-sY));
+  }
+
+  // Execute withdrawal (mid-year split) & track actual delivered spending
+  const net=W-incY;
+  let delivered=W;
+  if(!isBucket){
+   if(dep===null){
+    const half=net/2;
+    if(net>0){
+     if(half>=C){delivered=incY+C; dep=age+(C/net); C=0;}
+     else{
+      C=(C-half)*(1+r);
+      if(half>=C){delivered=incY+half+C; dep=age+0.5+0.5*(C/half); C=0;}
+      else C-=half;
+     }
+    }else{
+     C=(C-half)*(1+r)-half;
+    }
+   }else{
+    delivered=incY;
+   }
+  }else{
+   if(dep===null){
+    const half=net/2;
+    const drawHalf=(amt)=>{
+     if(amt<=0){cash-=amt; return amt;}
+     const fromCash=Math.min(cash,amt); cash-=fromCash;
+     const rem=amt-fromCash;
+     const fromGr=Math.min(growth,rem); growth-=fromGr;
+     return fromCash+fromGr;
+    };
+    if(net>0){
+     const got1=drawHalf(half);
+     if(got1+1e-6<half){delivered=incY+got1; dep=age+(got1/net); cash=0; growth=0;}
+     else{
+      cash*=(1+cashRetY); growth*=(1+r);
+      const got2=drawHalf(half);
+      if(got2+1e-6<half){delivered=incY+got1+got2; dep=age+0.5+0.5*(got2/half); cash=0; growth=0;}
+      else if(r>0&&growth>0){
+       const targetCash=cfg.bufYrs*Math.max(0,net*infYr);
+       const refill=Math.min(growth,Math.max(0,targetCash-cash));
+       growth-=refill; cash+=refill;
+      }
+     }
+    }else{
+     cash=(cash-half)*(1+cashRetY)-half; growth*=(1+r);
+    }
+   }else{
+    delivered=incY;
+   }
+  }
+
+  const ratio=planNom>0?delivered/planNom:1;
+  if(keep)spendRatio[y]=ratio;
+
+  if(y<=planIdx){
+   if(ratio<0.6667)hardshipYrs++;
+   ratioSum+=ratio;
+   if(ratio<minRatio)minRatio=ratio;
+  }
+
+  prevR=r; prevW=W; prevNet=Math.max(0,net); prevPlan=planNom; prevC=totalC;
+ }
+
+ const survived=(dep===null||dep>=P.planAge+1);
+ const modFail=(!survived)||(hardshipYrs>H/3);
+ return {
+  dep, survived, modFail,
+  avgRatio:ratioSum/H,
+  minRatio:minRatio===10?1:minRatio,
+  endPlanNom, endPlanReal,
+  pathNom, pathReal, spendRatio
+ };
+}
+
+function simulate(P, N, keep){
+ const g=gaussFn(mulberry(20261214)), u=mulberry(7102026), uBoot=mulberry(20002025);
+ const deps=[], avgR=[], minR=[], endsNom=[], endsReal=[], pathsNom=[], pathsReal=[], sRatios=[];
+ let survCnt=0, modFailCnt=0;
+ const planIdx=Math.min(100-P.retAge,P.planAge-P.retAge);
+ for(let i=0;i<N;i++){
+  const o=runPath(P,g,u,uBoot,keep);
+  if(o.survived)survCnt++;
+  if(o.modFail)modFailCnt++;
+  deps.push(o.dep); avgR.push(o.avgRatio); minR.push(o.minRatio);
+  endsNom.push(o.endPlanNom); endsReal.push(o.endPlanReal);
+  if(keep){pathsNom.push(o.pathNom); pathsReal.push(o.pathReal); sRatios.push(o.spendRatio);}
+ }
+ const surv=survCnt/N, modOk=1-modFailCnt/N, modFail=modFailCnt/N;
+ const medAvgSpend=pct(avgR,.5), badMinSpend=pct(minR,.1);
+ const medEndReal=pct(endsReal,.5), medEndNom=pct(endsNom,.5), badDep=pct(deps.map(dA),.1);
+ const scSust=modOk*100;
+ const scSpend=Math.min(1,medAvgSpend/1.05)*100;
+ const scStab=Math.min(1,badMinSpend/0.95)*100;
+ const scSave=P.C_real0>0?Math.min(1,(medEndReal/P.C_real0)/1.2)*100:0;
+ const score=Math.round(0.35*scSust+0.25*scSpend+0.20*scStab+0.20*scSave);
+ return {surv, modOk, modFail, badDep, medAvgSpend, badMinSpend, medEndReal, medEndNom, deps, pathsNom, pathsReal, sRatios, score, planIdx};
+}
+
+function pct(arr,p){const a=[...arr].sort((x,y)=>x-y);const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);}
+const dA=d=>d===null?101:d;
+
+/* ---------- render ---------- */
+let lastP=null, lastMC=null, lastBaseMC=null, stage2Tok=0, affordScale=null;
+
+function update(){
+ sliders.forEach(k=>$(k).value=S[k]);
+ $('bootDiv').checked=S.bootDiv;
+ $('curAgeV').textContent=S.curAge; $('retAgeV').textContent=S.retAge; $('planAgeV').textContent=S.planAge;
+ $('preRV').textContent=S.preR+'%'; $('EQV').textContent=S.EQ+'%'; $('GDV').textContent=S.GD+'%';
+ if(document.activeElement!==$('pensionV'))$('pensionV').value=inrFull(S.pension);
+ $('pensionGV').textContent=S.pensionG+'%';
+ $('eqStaticV').textContent=S.eqStatic+'%'; $('eqStartV').textContent=S.eqStart+'%'; $('eqEndV').textContent=S.eqEnd+'%';
+ $('glideYrsV').textContent=S.glideYrs+' yrs'; $('bufYrsV').textContent=S.bufYrs+' yrs'; $('bufEqV').textContent=S.bufEq+'%';
+ $('goldPctV').textContent=S.goldPct+'%';
+ $('gkBandV').textContent='±'+S.gkBand+'%'; $('gkStepV').textContent=S.gkStep+'%';
+ $('endowCV').textContent=S.endowC+'% / '+(100-S.endowC)+'%';
+ $('benFloorV').textContent='−'+S.benFloor+'%'; $('benCeilV').textContent='+'+S.benCeil+'%';
+ $('coreBandV').textContent='±'+S.coreBand+'%'; $('coreMinV').textContent=S.coreMin+'%';
+ $('slab').value=String(S.slab); $('debtBase').value=S.debtBase;
+
+ document.querySelectorAll('#engineSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===S.engine));
+ document.querySelectorAll('#glideSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.glide));
+ document.querySelectorAll('#ruleSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.rule));
+ document.querySelectorAll('#inflSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.inflMode));
+ document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
+ document.querySelectorAll('#hhSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.hh));
+
+ const isBoot=S.engine!=='param';
+ $('engineDesc').textContent=ENG_META[S.engine].desc;
+ $('bootDivWrap').hidden=!isBoot;
+ $('paramSliderNote').hidden=!isBoot;
+
+ $('glideDesc').innerHTML=GLIDE_META[S.glide].desc;
+ $('gStaticWrap').hidden=S.glide!=='static';
+ $('gRampWrap').hidden=!(S.glide==='rising'||S.glide==='declining');
+ $('gBucketWrap').hidden=S.glide!=='bucket';
+
+ $('ruleDesc').innerHTML=RULE_META[S.rule].desc;
+ $('ruleParams').hidden=(S.rule==='static'||S.rule==='skip');
+ $('rpGK').hidden=S.rule!=='gk';
+ $('rpEndow').hidden=S.rule!=='endow';
+ $('rpBengen').hidden=S.rule!=='bengen';
+ $('rpCore').hidden=S.rule!=='core';
+
+ $('inflHint').textContent=HINTS[S.inflMode];
+ GROUPS.forEach(g=>{$('i-'+g.id).value=S.infl[g.id];$('iv-'+g.id).textContent=S.infl[g.id]+'%';});
+ $('inflTable').innerHTML=GROUPS.map(g=>{
+  const sp=S.infl[g.id]-5;
+  const txt=isBoot?(sp===0?'Historical CPI (~6.0%)':`Hist. CPI ${sp>0?'+':'−'}${Math.abs(sp).toFixed(1)}%`):`${S.infl[g.id]}% a year`;
+  return `<tr><td>${g.name}</td><td>${txt}</td></tr>`;
+ }).join('');
+
+ let mTot=0, mCore=0, mFlex=0;
+ GROUPS.forEach(g=>{
+  let t=0; g.items.forEach(i=>{
+   const v=S.exp[i.id]; $('e-'+i.id).value=v;
+   const box=$('ev-'+i.id); if(document.activeElement!==box)box.value=inrFull(v);
+   t+=i.u==='m'?v:v/12;
+  });
+  $('gt-'+g.id).textContent=inrFull(t)+'/mo';
+  mTot+=t; if(g.core)mCore+=t; else mFlex+=t;
+ });
+ $('spendTotal').textContent=inrFull(mTot);
+ $('splitNote').innerHTML=`<span>Protected core (Ess + Health): <b>${inrFull(mCore)}</b> (${mTot?Math.round(mCore/mTot*100):0}%)</span><span>Flexible: <b>${inrFull(mFlex)}</b> (${mTot?Math.round(mFlex/mTot*100):0}%)</span>`;
+
+ const P=params(1); lastP=P;
+ const tv=parseMoney(S.todayTxt);
+ $('todayParsed').textContent=tv?inrFull(tv)+'  ·  '+inr(tv):'Type an amount like 3 Cr or 150 L';
+ $('preRet').hidden=P.yrs===0;
+ $('retCorpus').placeholder='Auto: '+inr(P.auto);
+ const rv=P.yrs>0&&S.retTxt.trim()?parseMoney(S.retTxt):null;
+ $('retCorpusHint').textContent=P.yrs>0?(rv?`Using ${inr(rv)} at retirement (${P.yrs} yrs away).`:`${P.yrs} yrs away · auto grows to ${inr(P.auto)} at ${S.preR}%.`):'';
+ $('slabHint').textContent=S.slab==='auto'?(P.yrStats[0].per>0?`Auto (Yr 1): ~${inr(P.yrStats[0].per)}/yr taxable per person → ${(P.yrStats[0].s*100).toFixed(1)}% effective tax.`:'Auto: no slab-taxed interest.'):`Fixed ${S.slab}% applied to slab-taxed interest.`;
+ drawGlideMini(P);
+
+ if(!P.C){
+  $('pill').className='pill warn'; $('pill').textContent='Enter savings';
+  $('bigLine').textContent='Enter your liquid savings to simulate adaptive strategies.';
+  ['vSurv','vModFail','vSpend','vEnd'].forEach(id=>$(id).textContent='—');
+  $('corpusChart').innerHTML=''; $('spendChart').innerHTML=''; $('ruleTable').innerHTML=''; $('glideTable').innerHTML='';
+  stage2Tok++; save(); return;
+ }
+
+ const mc=simulate(P,N_MAIN,true); lastMC=mc;
+ const Pbase=params(1,{glide:'static',eqStatic:50,rule:'static'});
+ const baseMC=simulate(Pbase,N_MAIN,true); lastBaseMC=baseMC;
+
+ const ok=mc.modOk, st=ok>=.85?['good','✓ Resilient']:ok>=.65?['warn','! Tight']:['bad','✕ Fragile'];
+ $('pill').className='pill '+st[0]; $('pill').textContent=st[1]+` · Score ${mc.score}/100`;
+ const diffPts=Math.round((mc.modOk-baseMC.modOk)*100);
+ $('deltaPill').textContent=(diffPts===0?'Same safety as Static 50/50':diffPts>0?`+${diffPts} pts safer than Static 50/50`:`${diffPts} pts vs Static 50/50`);
+
+ const gLbl=GLIDE_META[S.glide].label, rLbl=RULE_META[S.rule].label, eLbl=ENG_META[S.engine].label;
+ $('bigLine').textContent=`${gLbl} + ${rLbl} (${eLbl}): ${Math.round(mc.modOk*100)}% chance of funding your retirement to age ${S.planAge} without severe spending cuts.`;
+ $('kSurv').textContent=`Portfolio lasts to ${S.planAge}`;
+ $('vSurv').textContent=Math.round(mc.surv*100)+'%';
+ $('sSurv').textContent=mc.badDep>100?'1-in-10 lasts past 100':`1-in-10 runs out at ${Math.floor(mc.badDep)}`;
+ $('vModFail').textContent=Math.round(mc.modFail*100)+'%';
+ $('vModFail').style.color=mc.modFail<=.15?'var(--good)':mc.modFail<=.35?'var(--warn)':'var(--bad)';
+ $('vSpend').textContent=Math.round(mc.medAvgSpend*100)+'%';
+ $('sSpend').textContent=`1-in-10 worst yr: ${Math.round(mc.badMinSpend*100)}%`;
+ $('kEnd').textContent=`Median leftover at ${S.planAge}`;
+ $('vEnd').textContent=inr(S.view==='real'?mc.medEndReal:mc.medEndNom);
+ const need1=Math.max(0,GIDS.reduce((s,g)=>s+P.exp[g],0)-P.income);
+ $('sWr').textContent=`Yr-1 withdrawal: ${(need1/P.C*100).toFixed(1)}%`;
+
+ $('dockL').textContent=`${gLbl} + ${rLbl}`;
+ $('dockR').textContent=`${Math.round(mc.modOk*100)}% safe · Score ${mc.score}`;
+
+ drawCorpusChart(P,mc,baseMC);
+ drawSpendChart(P,mc,mTot);
+ save();
+
+ const tok=++stage2Tok; affordScale=null;
+ $('affordText').textContent='Computing safe starting spending for this strategy…'; $('applyAfford').hidden=true;
+ setTimeout(()=>{
+  if(tok!==stage2Tok)return;
+  if(mTot<=0){$('affordText').textContent='Add monthly spending to calculate safe starting budget.';}
+  else{
+   const good=m=>simulate(params(m),N_CMP,false).modOk>=.85;
+   let lo=0, hi=1; while(hi<32&&good(hi)){lo=hi; hi*=2;}
+   for(let k=0;k<11;k++){const m=(lo+hi)/2; if(good(m))lo=m; else hi=m;}
+   const affM=mTot*lo; affordScale=lo; const diff=affM-mTot;
+   $('affordText').innerHTML=`For an <b>85% modified success rate</b> to age ${S.planAge} (${eLbl}), start at <b>${inrFull(Math.floor(affM/500)*500)}/mo</b> (today’s ₹). ${Math.abs(diff)<1000?'Matches your plan.':diff>0?`Room for ${inrFull(Math.floor(diff/500)*500)}/mo more.`:`${inrFull(Math.ceil(-diff/500)*500)}/mo below your plan.`}`;
+   $('applyAfford').hidden=Math.abs(diff)<1000;
+  }
+  drawRuleComparison(P);
+  drawGlideComparison(P);
+ },0);
+}
+
+$('applyAfford').addEventListener('click',()=>{
+ if(affordScale==null)return;
+ GROUPS.forEach(g=>g.items.forEach(i=>{const q=i.u==='m'?100:1000;S.exp[i.id]=Math.max(0,Math.floor(S.exp[i.id]*affordScale/q)*q);}));
+ update();
+});
+
+/* ---------- mini glidepath chart ---------- */
+function drawGlideMini(P){
+ const svg=$('glideMini'); const W=360, H=56, m={l:36,r:10,t:8,b:16};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const span=Math.max(1,P.planAge-P.retAge);
+ const X=y=>m.l+(y/span)*(W-m.l-m.r), Y=e=>m.t+(1-e/100)*(H-m.t-m.b);
+ let pts='';
+ for(let y=0;y<=span;y++)pts+=(y?' L':'M')+`${X(y).toFixed(1)},${Y(P.yrStats[y].eq*100).toFixed(1)}`;
+ const e0=Math.round(P.yrStats[0].eq*100), eN=Math.round(P.yrStats[span].eq*100);
+ svg.innerHTML=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(50)}" y2="${Y(50)}" stroke="var(--line)" stroke-dasharray="3 3"/>`
+  +`<text x="${m.l-4}" y="${Y(100)+4}" text-anchor="end">100%</text>`
+  +`<text x="${m.l-4}" y="${Y(0)+2}" text-anchor="end">0%</text>`
+  +`<path d="${pts} L${X(span)},${Y(0)} L${X(0)},${Y(0)} Z" fill="var(--band)"/>`
+  +`<path d="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>`
+  +`<text x="${m.l}" y="${H-3}">Age ${P.retAge}: ${e0}% eq${S.glide==='bucket'?' (growth)':''}</text>`
+  +`<text x="${W-m.r}" y="${H-3}" text-anchor="end">Age ${P.planAge}: ${eN}% eq</text>`;
+}
+
+/* ---------- Chart 1: Corpus trajectory ---------- */
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;}
+function drawCorpusChart(P, mc, baseMC){
+ const svg=$('corpusChart'), box=$('corpusBox');
+ const W=Math.max(300,box.clientWidth), H=280, m={l:58,r:14,t:14,b:28};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const n=100-P.retAge+1;
+ const useReal=S.view==='real';
+ const src=useReal?mc.pathsReal:mc.pathsNom;
+ const bSrc=useReal?baseMC.pathsReal:baseMC.pathsNom;
+ const p10=[], p50=[], p90=[], b50=[];
+ for(let y=0;y<n;y++){
+  const col=src.map(p=>p[y]);
+  p10.push(pct(col,.1)); p50.push(pct(col,.5)); p90.push(pct(col,.9));
+  b50.push(pct(bSrc.map(p=>p[y]),.5));
+ }
+ const lim=Math.min(n,P.planAge-P.retAge+5);
+ const ymaxRaw=Math.max(...p90.slice(0,lim),...b50.slice(0,lim),src[0][0],1)*1.06;
+ const step=niceStep(ymaxRaw/4), ymax=Math.ceil(ymaxRaw/step)*step, x0=P.retAge, x1=100;
+ const X=a=>m.l+(a-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>m.t+(1-v/ymax)*(H-m.t-m.b);
+ let s=`<defs><clipPath id="cClip"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath></defs>`;
+ for(let v=0;v<=ymax+1;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v===0?'0':inrAxis(v)}</text>`;
+ for(let a=Math.ceil(x0/5)*5;a<=x1;a+=5)s+=`<text x="${X(a)}" y="${H-8}" text-anchor="middle">${a}</text>`;
+ const px=X(P.planAge), right=px>W-m.r-80;
+ s+=`<line x1="${px}" x2="${px}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${right?px-5:px+5}" y="${m.t+12}" text-anchor="${right?'end':'start'}">Plan to ${P.planAge}</text>`;
+ let band='M'; for(let y=0;y<n;y++)band+=`${X(x0+y)},${Y(p90[y])} L`; for(let y=n-1;y>=0;y--)band+=`${X(x0+y)},${Y(p10[y])}${y?' L':''}`;
+ s+=`<g clip-path="url(#cClip)"><path d="${band} Z" fill="var(--band)"/>`;
+ s+=`<path d="M${b50.map((v,y)=>`${X(x0+y)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4" opacity=".65"/>`;
+ s+=`<path d="M${p50.map((v,y)=>`${X(x0+y)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+ s+=`<g id="cHover" style="display:none"><line id="cHl" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" opacity=".4"/><circle id="cHc" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" id="cHit"/>`;
+ svg.innerHTML=s;
+ $('viewNote').textContent=useReal?'Today’s ₹ deflates each simulated path by its own realized essentials inflation.':'Actual ₹ shows nominal rupees of that year.';
+
+ const tip=$('cTip'), hit=$('cHit'), hg=$('cHover');
+ const move=e=>{
+  const r=svg.getBoundingClientRect(), cx=(e.clientX-r.left)*W/r.width;
+  const y=Math.max(0,Math.min(n-1,Math.round((cx-m.l)/(W-m.l-m.r)*(x1-x0)))), ax=X(x0+y);
+  hg.style.display=''; $('cHl').setAttribute('x1',ax); $('cHl').setAttribute('x2',ax);
+  $('cHc').setAttribute('cx',ax); $('cHc').setAttribute('cy',Math.max(m.t,Y(p50[y])));
+  tip.hidden=false;
+  tip.innerHTML=`<div class="t">Age ${x0+y} · Equity ${Math.round(P.yrStats[y].eq*100)}%</div>`
+   +`<div><span>Active typical</span><b>${inr(p50[y])}</b></div>`
+   +`<div><span>Bad market (10th)</span>${inr(p10[y])}</div>`
+   +`<div><span>Good market (90th)</span>${inr(p90[y])}</div>`
+   +`<div><span>Static 50/50 median</span>${inr(b50[y])}</div>`;
+  const tx=ax*r.width/W; let left=tx+12; if(left+tip.offsetWidth>r.width)left=Math.max(4,tx-tip.offsetWidth-12);
+  tip.style.left=left+'px'; tip.style.top='10px';
+ };
+ hit.addEventListener('pointermove',move); hit.addEventListener('pointerdown',move);
+ hit.addEventListener('pointerleave',()=>{tip.hidden=true;hg.style.display='none';});
+}
+
+/* ---------- Chart 2: Real Spending Trajectory ---------- */
+function drawSpendChart(P, mc, mTot){
+ const svg=$('spendChart'), box=$('spendBox');
+ const W=Math.max(300,box.clientWidth), H=240, m={l:48,r:14,t:14,b:28};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const n=P.planAge-P.retAge+1, x0=P.retAge, x1=P.planAge;
+ const s10=[], s50=[], s90=[];
+ for(let y=0;y<n;y++){
+  const col=mc.sRatios.map(r=>r[y]*100);
+  s10.push(pct(col,.1)); s50.push(pct(col,.5)); s90.push(pct(col,.9));
+ }
+ const ymax=Math.max(130,Math.ceil(Math.max(...s90)/20)*20);
+ const X=a=>m.l+(a-x0)/Math.max(1,x1-x0)*(W-m.l-m.r), Y=v=>m.t+(1-v/ymax)*(H-m.t-m.b);
+ let s=`<defs><clipPath id="sClip"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath></defs>`;
+ const yStep=ymax>180?50:25;
+ for(let v=0;v<=ymax;v+=yStep)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+ for(let a=Math.ceil(x0/5)*5;a<=x1;a+=5)s+=`<text x="${X(a)}" y="${H-8}" text-anchor="middle">${a}</text>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(66.7)}" y2="${Y(66.7)}" stroke="var(--bad)" stroke-dasharray="4 4" opacity=".7"/>`;
+ let band='M'; for(let y=0;y<n;y++)band+=`${X(x0+y)},${Y(s90[y])} L`; for(let y=n-1;y>=0;y--)band+=`${X(x0+y)},${Y(s10[y])}${y?' L':''}`;
+ s+=`<g clip-path="url(#sClip)"><path d="${band} Z" fill="var(--band2)"/>`;
+ s+=`<path d="M${s50.map((v,y)=>`${X(x0+y)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--accent2)" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+ s+=`<g id="sHover" style="display:none"><line id="sHl" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" opacity=".4"/><circle id="sHc" r="4.5" fill="var(--accent2)" stroke="var(--surface)" stroke-width="2"/></g>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" id="sHit"/>`;
+ svg.innerHTML=s;
+
+ const end10=Math.round(s10[n-1]), end50=Math.round(s50[n-1]), end90=Math.round(s90[n-1]);
+ $('spendInsight').textContent=`By age ${x1}, typical real spending is ${end50}% of your planned budget (${inrFull(mTot*end50/100)}/mo in today’s ₹). In a 1-in-10 bad market it sits at ${end10}%; in a strong market, ${end90}%.`;
+
+ const tip=$('sTip'), hit=$('sHit'), hg=$('sHover');
+ const move=e=>{
+  const r=svg.getBoundingClientRect(), cx=(e.clientX-r.left)*W/r.width;
+  const y=Math.max(0,Math.min(n-1,Math.round((cx-m.l)/(W-m.l-m.r)*(x1-x0)))), ax=X(x0+y);
+  hg.style.display=''; $('sHl').setAttribute('x1',ax); $('sHl').setAttribute('x2',ax);
+  $('sHc').setAttribute('cx',ax); $('sHc').setAttribute('cy',Math.max(m.t,Y(s50[y])));
+  tip.hidden=false;
+  tip.innerHTML=`<div class="t">Age ${x0+y} (Today’s ₹)</div>`
+   +`<div><span>Typical</span><b>${Math.round(s50[y])}% (${inrFull(mTot*s50[y]/100)})</b></div>`
+   +`<div><span>Bad (10th)</span>${Math.round(s10[y])}% (${inrFull(mTot*s10[y]/100)})</div>`
+   +`<div><span>Good (90th)</span>${Math.round(s90[y])}% (${inrFull(mTot*s90[y]/100)})</div>`;
+  const tx=ax*r.width/W; let left=tx+12; if(left+tip.offsetWidth>r.width)left=Math.max(4,tx-tip.offsetWidth-12);
+  tip.style.left=left+'px'; tip.style.top='10px';
+ };
+ hit.addEventListener('pointermove',move); hit.addEventListener('pointerdown',move);
+ hit.addEventListener('pointerleave',()=>{tip.hidden=true;hg.style.display='none';});
+}
+
+/* ---------- Head-to-Head Tables ---------- */
+function clsFor(ok){return ok>=.85?'good':ok>=.65?'warn':'bad';}
+function drawRuleComparison(P){
+ const rules=['static','skip','gk','endow','bengen','core'];
+ let h=`<thead><tr><th>Withdrawal rule</th><th>Lasts to ${P.planAge}</th><th>Mod. failure</th><th>Avg spending</th><th>1-in-10 floor</th><th>Median @${P.planAge}</th><th>Score</th></tr></thead><tbody>`;
+ rules.forEach(rk=>{
+  const r=simulate(params(1,{rule:rk}),N_CMP,false);
+  const mfC=r.modFail<=.15?'good':r.modFail<=.35?'warn':'bad';
+  h+=`<tr data-r="${rk}" class="${rk===S.rule?'active':''}">`
+   +`<td><span class="nm">${RULE_META[rk].label}</span><span class="sub">${RULE_META[rk].short}</span></td>`
+   +`<td><span class="tag ${clsFor(r.surv)}">${Math.round(r.surv*100)}%</span></td>`
+   +`<td><span class="tag ${mfC}">${Math.round(r.modFail*100)}%</span></td>`
+   +`<td>${Math.round(r.medAvgSpend*100)}%</td>`
+   +`<td>${Math.round(r.badMinSpend*100)}%</td>`
+   +`<td>${inr(r.medEndReal)}</td>`
+   +`<td><span class="scorebar">${r.score}<b style="width:${Math.max(6,r.score*0.42)}px"></b></span></td></tr>`;
+ });
+ $('ruleTable').innerHTML=h+'</tbody>';
+ $('ruleTable').querySelectorAll('tbody tr').forEach(tr=>tr.addEventListener('click',()=>{S.rule=tr.dataset.r;update();}));
+}
+
+function drawGlideComparison(P){
+ const loEq=Math.min(S.eqStart,S.eqEnd), hiEq=Math.max(S.eqStart,S.eqEnd);
+ const rLo=loEq===hiEq?30:loEq, rHi=loEq===hiEq?70:hiEq;
+ const specs=[
+  {id:'static',name:`Static ${S.eqStatic}% equity`,sub:'Rebalanced annually',ov:{glide:'static'}},
+  {id:'rising',name:`Rising ${rLo}% → ${rHi}%`,sub:`Pfau–Kitces over ${S.glideYrs} yrs`,ov:{glide:'rising',eqStart:rLo,eqEnd:rHi}},
+  {id:'declining',name:`Declining ${rHi}% → ${rLo}%`,sub:`Traditional over ${S.glideYrs} yrs`,ov:{glide:'declining',eqStart:rHi,eqEnd:rLo}},
+  {id:'bucket',name:`${S.bufYrs}-yr cash buffer`,sub:`Growth bucket at ${S.bufEq}% equity`,ov:{glide:'bucket'}}
+ ];
+ let h=`<thead><tr><th>Glidepath</th><th>Lasts to ${P.planAge}</th><th>Mod. failure</th><th>1-in-10 age</th><th>1-in-10 floor</th><th>Median @${P.planAge}</th><th>Score</th></tr></thead><tbody>`;
+ specs.forEach(sp=>{
+  const r=simulate(params(1,sp.ov),N_CMP,false);
+  const mfC=r.modFail<=.15?'good':r.modFail<=.35?'warn':'bad';
+  h+=`<tr data-g="${sp.id}" class="${sp.id===S.glide?'active':''}">`
+   +`<td><span class="nm">${sp.name}</span><span class="sub">${sp.sub}</span></td>`
+   +`<td><span class="tag ${clsFor(r.surv)}">${Math.round(r.surv*100)}%</span></td>`
+   +`<td><span class="tag ${mfC}">${Math.round(r.modFail*100)}%</span></td>`
+   +`<td>${r.badDep>100?'Past 100':'Age '+Math.floor(r.badDep)}</td>`
+   +`<td>${Math.round(r.badMinSpend*100)}%</td>`
+   +`<td>${inr(r.medEndReal)}</td>`
+   +`<td><span class="scorebar">${r.score}<b style="width:${Math.max(6,r.score*0.42)}px"></b></span></td></tr>`;
+ });
+ $('glideTable').innerHTML=h+'</tbody>';
+ $('glideTable').querySelectorAll('tbody tr').forEach(tr=>tr.addEventListener('click',()=>{
+  const g=tr.dataset.g;
+  if(g==='rising'){S.eqStart=rLo;S.eqEnd=rHi;}
+  if(g==='declining'){S.eqStart=rHi;S.eqEnd=rLo;}
+  S.glide=g; update();
+ }));
+}
+
+let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
+ if(lastP&&lastMC&&lastBaseMC&&lastP.C){
+  let mTot=0; GROUPS.forEach(g=>g.items.forEach(i=>mTot+=i.u==='m'?S.exp[i.id]:S.exp[i.id]/12));
+  drawCorpusChart(lastP,lastMC,lastBaseMC);
+  drawSpendChart(lastP,lastMC,mTot);
+ }
+},120);});
+$('dock').addEventListener('click',()=>$('verdict').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+$('today').value=S.todayTxt; $('retCorpus').value=S.retTxt;
+let ut; const _u=update; update=function(){clearTimeout(ut);ut=setTimeout(_u,60);};
+if(typeof window.__rrAdaptiveTest==='function')window.__rrAdaptiveTest({HIST_INDIA,incomeTax,eqTaxDrag,sliceStats,params,simulate,runPath,get S(){return S},set S(v){S=v}});
+_u();
+})();
+</script>
+</body>
+</html>
